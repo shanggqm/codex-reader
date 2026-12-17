@@ -128,24 +128,25 @@
     background: var(--cr-row-hover);
   }
 }
-/* CodeMirror virtualizes and redraws link spans. Keep their colors on text ranges. */
-::highlight(reader-link) { color:var(--cr-link) }
-::highlight(reader-local) { color:var(--cr-local) }
-::highlight(reader-anchor) { color:var(--cr-anchor) }
-::highlight(reader-mail) { color:var(--cr-mail) }
-.cm-content span:hover::highlight(reader-link),
-.cm-content span:hover::highlight(reader-local),
-.cm-content span:hover::highlight(reader-anchor),
-.cm-content span:hover::highlight(reader-mail) { color:var(--cr-hover) }
-::highlight(reader-key) { color:var(--cr-key) }
-::highlight(reader-string) { color:var(--cr-string) }
-::highlight(reader-call) { color:var(--cr-call) }
-::highlight(reader-number) { color:var(--cr-number) }
-::highlight(reader-comment) { color:var(--cr-comment) }
-::highlight(reader-var) { color:var(--cr-variable) }
-::highlight(reader-type) { color:var(--cr-type) }
-::highlight(reader-property) { color:var(--cr-property) }
-::highlight(reader-regexp) { color:var(--cr-regexp) }
+/* Bare ::highlight selectors make Chromium resolve the reader palette for
+   chat text too. Match the text's originating element inside the file only. */
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-link) { color:var(--cr-link) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-local) { color:var(--cr-local) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-anchor) { color:var(--cr-anchor) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-mail) { color:var(--cr-mail) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] span:hover::highlight(reader-link),
+[data-editor-search-surface] .cm-content[data-language="markdown"] span:hover::highlight(reader-local),
+[data-editor-search-surface] .cm-content[data-language="markdown"] span:hover::highlight(reader-anchor),
+[data-editor-search-surface] .cm-content[data-language="markdown"] span:hover::highlight(reader-mail) { color:var(--cr-hover) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-key) { color:var(--cr-key) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-string) { color:var(--cr-string) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-call) { color:var(--cr-call) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-number) { color:var(--cr-number) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-comment) { color:var(--cr-comment) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-var) { color:var(--cr-variable) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-type) { color:var(--cr-type) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-property) { color:var(--cr-property) }
+[data-editor-search-surface] .cm-content[data-language="markdown"] ::highlight(reader-regexp) { color:var(--cr-regexp) }
 
 /* 标题间距放在整行上，长标题换行时只留一组上下间距。 */
 @scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) {

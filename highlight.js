@@ -2,7 +2,10 @@
 function installReader(hljs) {
   window.__readerStop?.()
   const prefix='reader-'
-  const selector='[data-editor-search-surface] .cm-content[data-language="markdown"]'
+  const editorSelector='[data-editor-search-surface] .cm-content'
+  const legacySelector='.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat'
+  const theme=document.getElementById('local-codex-reader').sheet
+  const roots=new Map()
   const palette={
     keyword:'key',tag:'key',meta:'key',literal:'number',number:'number',
     string:'string',regexp:'regexp',comment:'comment',variable:'var',params:'var',
@@ -13,22 +16,27 @@ function installReader(hljs) {
     addition:'string',deletion:'regexp'
   }
   const linkKinds=['link','anchor','local','mail']
+  const highlightNames=new Set([...Object.values(palette),...linkKinds])
   // CodeMirror owns the editable DOM. Map the visible rows to a stylesheet
   // outside that DOM, without changing any of the Markdown or its text nodes.
   const layoutSheets=new Map()
   // CodeMirror can discard even the widest row. Keep the column proportions
   // with the immutable document revision, independent of which rows are mounted.
   const tableCache=new WeakMap()
-  // Read once per theme installation, outside the scroll observer.
-  const style=getComputedStyle(document.documentElement)
-  const minWidth=parseFloat(style.getPropertyValue('--cr-table-column-min'))||84
-  const cellFont=parseFloat(style.getPropertyValue('--cr-table-size'))||14
-  const inset=parseFloat(style.getPropertyValue('--cr-table-padding').trim().split(' ')[1])
-  const cellOverhead=1+2*(Number.isFinite(inset)?inset:14)
+  // Defer the computed-style read until we actually encounter a table.
+  let minWidth,cellFont,cellOverhead
+  function readTableSettings(){
+    const style=getComputedStyle(document.documentElement)
+    minWidth=parseFloat(style.getPropertyValue('--cr-table-column-min'))||84
+    cellFont=parseFloat(style.getPropertyValue('--cr-table-size'))||14
+    const inset=parseFloat(style.getPropertyValue('--cr-table-padding').trim().split(' ')[1])
+    cellOverhead=1+2*(Number.isFinite(inset)?inset:14)
+  }
   function tableMetrics(row){
     const source=sourceLine(row)
     if(!source)return
     const {doc,here}=source
+    if(!minWidth)readTableSettings()
     if(!tableCache.has(doc))tableCache.set(doc,new Map())
     const cache=tableCache.get(doc)
     if(cache.has(here))return cache.get(here)
@@ -91,7 +99,7 @@ function installReader(hljs) {
   }
   function renderLayout(){
     const active=new Set()
-    for(const content of document.querySelectorAll(selector)){
+    for(const content of roots.keys()){
       const host=content.closest('.cm-editor')
       if(!host)continue
       const rules=[]
@@ -160,9 +168,9 @@ function installReader(hljs) {
       let style=layoutSheets.get(host)
       if(!style){
         style=document.createElement('style')
-        host.append(style)
         layoutSheets.set(host,style)
       }
+      if(style.parentNode!==host)host.append(style)
       const css='@scope { '+rules.join('\n')+' }'
       if(style.textContent!==css)style.textContent=css
     }
@@ -175,7 +183,7 @@ function installReader(hljs) {
   let boundSheet,inlineBound=false
   function bindEmphasis(){
     const sheet=document.getElementById('local-codex-reader')?.sheet
-    if(!sheet||boundSheet===sheet||!document.querySelector(selector))return
+    if(!sheet||boundSheet===sheet||!roots.size)return
     const classes={strong:[],strike:[],inline:[]}
     for(const style of document.querySelectorAll('style')){
       if(!style.sheet||!style.textContent.includes('.ͼ'))continue
@@ -262,6 +270,7 @@ function installReader(hljs) {
     if(block)return {...block,offset:base-block.begin}
   }
   function render(){
+    renders++
     bindEmphasis()
     renderLayout()
     const colors=new Map()
@@ -272,7 +281,7 @@ function installReader(hljs) {
       if(!colors.has(color))colors.set(color,new Highlight())
       colors.get(color).add(range)
     }
-    for(const span of document.querySelectorAll(selector+' .cm-line:not(.cm-markdown-code-line) span[class]:not([contenteditable=false])')){
+    for(const root of roots.keys())for(const span of root.querySelectorAll('.cm-line:not(.cm-markdown-code-line) span[class]:not([contenteditable=false])')){
       const tile=span.cmTile, doc=tile?.root?.view?.state?.doc
       const start=tile?.posAtStart
       if(!doc||!Number.isInteger(start)||start<0||start>doc.length)continue
@@ -306,7 +315,7 @@ function installReader(hljs) {
         if(span.dataset.readerKind!==kind)span.dataset.readerKind=kind
       }else if(span.hasAttribute('data-reader-kind'))delete span.dataset.readerKind
     }
-    for(const first of document.querySelectorAll(selector+' .cm-markdown-code-line')){
+    for(const root of roots.keys())for(const first of root.querySelectorAll('.cm-markdown-code-line')){
       const header=first.classList.contains('cm-markdown-code-line-first')
       if(!header&&first.previousElementSibling?.classList.contains('cm-markdown-code-line'))continue
       const body=header?first.nextElementSibling:first
@@ -347,29 +356,80 @@ function installReader(hljs) {
       }
       visit(tokenize(language,source))
     }
-    for(const name of new Set([...Object.values(palette),...linkKinds])){
+    for(const name of highlightNames){
       if(colors.has(name))CSS.highlights.set(prefix+name,colors.get(name))
       else CSS.highlights.delete(prefix+name)
     }
   }
-  // The editor recycles DOM rows as the viewport moves. Apply each mutation
-  // batch before paint; scroll events with unchanged content cost nothing.
-  const observer=new MutationObserver(records=>{
-    if(records.some(r=>{
-      if(r.target.id==='local-codex-reader')return true
-      if(r.target.closest?.(selector)||r.target.parentElement?.closest(selector)){
-        return !r.target.parentElement?.closest('.katex,svg,.mermaid')
-      }
-      if(r.type!=='childList')return false
-      return [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.(selector)||n.querySelector?.(selector))
-    }))render()
-  })
-  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','data-language']})
-  window.__readerStop=()=>{
-    observer.disconnect()
+  function clearPreview(){
     for(const style of layoutSheets.values())style.remove()
     layoutSheets.clear()
     tokens.clear()
+    for(const name of highlightNames)CSS.highlights.delete(prefix+name)
   }
-  render()
+  // Only mounted Markdown editors produce content updates. The shared
+  // highlight registry needs ranges from all remaining editors after a close.
+  let frame=0,dirty=false,renders=0
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(refresh)
+  }
+  function watch(root,host){
+    const observer=new MutationObserver(records=>{
+      if(records.every(({target})=>
+        (target.nodeType===1?target:target.parentElement)?.closest('.katex,svg,.mermaid')))return
+      dirty=true
+      schedule()
+    })
+    observer.observe(root,{subtree:true,childList:true,characterData:true,
+      attributes:true,attributeFilter:['class','data-language']})
+    roots.set(root,{observer,host})
+  }
+  function release(root){
+    roots.get(root).observer.disconnect()
+    roots.delete(root)
+    for(const span of root.querySelectorAll('[data-reader-kind]'))delete span.dataset.readerKind
+  }
+  function refresh(){
+    frame=0
+    const next=new Set(document.querySelectorAll(editorSelector+'[data-language="markdown"]'))
+    // The launcher checks for the style element on every poll. Keep it in
+    // place but remove the theme from the cascade until a preview needs it.
+    const idle=!next.size&&!document.querySelector(legacySelector)
+    if(theme.disabled!==idle)theme.disabled=idle
+    for(const root of roots.keys()){
+      if(next.has(root))continue
+      release(root)
+      dirty=true
+    }
+    for(const root of next){
+      // The client can move a scroller to a new editor without touching
+      // its content. The scoped layout stylesheet belongs to the host.
+      const host=root.closest('.cm-editor'),entry=roots.get(root)
+      if(entry){
+        const sheet=layoutSheets.get(host)
+        if(entry.host===host&&(!sheet||sheet.parentNode===host))continue
+        entry.host=host
+      }else watch(root,host)
+      dirty=true
+    }
+    if(!dirty)return
+    dirty=false
+    if(roots.size)render()
+    else clearPreview()
+  }
+  // A session switch may replace thousands of chat nodes. Do not walk the
+  // mutation records or subscribe to text/class churn outside the editor.
+  const discovery=new MutationObserver(schedule)
+  discovery.observe(document.body,{subtree:true,childList:true,attributes:true,
+    attributeFilter:['data-editor-search-surface','data-language']})
+  window.__readerStats=()=>({roots:roots.size,renders,layouts:layoutSheets.size,pending:frame?1:0})
+  window.__readerStop=()=>{
+    discovery.disconnect()
+    cancelAnimationFrame(frame)
+    frame=0
+    for(const root of roots.keys())release(root)
+    clearPreview()
+    theme.disabled=true
+  }
+  refresh()
 }

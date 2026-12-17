@@ -1,6 +1,6 @@
 {
   "name": "@easyuseai/codex-md-reader",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "用于 macOS Codex 桌面端 Markdown 文件预览的非官方阅读主题和独立启动脚本",
   "license": "MIT",
   "os": [

@@ -9,7 +9,7 @@ const test=process.argv[2]==='--test'
 const testCss=test&&process.argv[3]?(await import('./theme.mjs')).compile(process.argv[3]):null
 const dir=test?fs.mkdtempSync(tmpdir()+'/reader-'):null
 const css=new URL('./reader.css',import.meta.url)
-fs.accessSync(css)
+if(testCss===null)fs.accessSync(css)
 const readLocal=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8')
 const library=readLocal('./node_modules/@highlightjs/cdn-assets/highlight.min.js')
 if(!test&&appRunning(exe)){
@@ -18,7 +18,11 @@ if(!test&&appRunning(exe)){
 const env={...process.env}
 for(const k of Object.keys(env))if(k.startsWith('CODEX_'))delete env[k]
 if(test)env.CODEX_HOME=dir+'/home'
-const app=spawn(exe,['--remote-debugging-pipe',...(test?['--user-data-dir='+dir+'/profile']:[])],{env,cwd:homedir(),stdio:['ignore','ignore','ignore','pipe','pipe']})
+// The isolated test window can be occluded on macOS. Its real animation frames
+// must keep running for the mount/unmount assertions and the preview renderer.
+const testArgs=test?['--user-data-dir='+dir+'/profile','--disable-backgrounding-occluded-windows',
+  '--disable-renderer-backgrounding','--disable-background-timer-throttling']:[]
+const app=spawn(exe,['--remote-debugging-pipe',...testArgs],{env,cwd:homedir(),stdio:['ignore','ignore','ignore','pipe','pipe']})
 let seq=0,buf='',waiting=new Map()
 function call(method,params={},sessionId){
  return new Promise((resolve,reject)=>{
@@ -89,6 +93,23 @@ if(test){
  for(let i=0;i<30&&!sid;i++){await sleep(500);sid=await apply()}
  if(!sid)throw Error('未找到窗口')
  const result=await evaluate(sid,`(async()=>{
+ if(typeof window.__readerStats!=='function')throw Error('未加载阅读模式状态检查')
+ // Let MutationObserver queue discovery and paint first. A new root can
+ // schedule another frame, so wait for the actual queue to drain.
+ const settled=(stage,roots=1)=>new Promise((resolve,reject)=>{
+   let frame
+   const timeout=setTimeout(()=>{
+     cancelAnimationFrame(frame)
+     reject(Error(stage+' 等待渲染超时 '+JSON.stringify(window.__readerStats())))
+   },1500)
+   const check=()=>{
+     const state=window.__readerStats()
+     if(state.roots!==roots||state.pending){frame=requestAnimationFrame(check);return}
+     clearTimeout(timeout)
+     resolve(state)
+   }
+   queueMicrotask(()=>{frame=requestAnimationFrame(check)})
+ })
  const wrap=document.createElement('div')
  wrap.innerHTML='<div class="relative rounded-lg overflow-auto h-full bg-surface"><div class="px-4 py-3"><div class="text-size-chat"><h2>标题</h2><p>文件</p></div></div></div><div class="text-size-chat"><div data-editor-search-surface="true"><div class="cm-editor"><div class="cm-scroller"><div class="cm-content" data-language="markdown"><div class="cm-line"><span class="file-editor-heading file-editor-heading-1">标题</span></div></div></div></div></div><h2>标题</h2><p>对话</p></div>'
  wrap.querySelector('.cm-content').insertAdjacentHTML('beforeend','<div class="cm-markdown-table"><div class="cm-markdown-table-header"><span class="cm-markdown-table-cell">表头</span></div></div><div class="cm-line cm-markdown-code-line cm-markdown-code-line-first" data-language="bash"></div><div class="cm-line cm-markdown-code-line">mkdir "$HOME"</div><div class="cm-line cm-markdown-code-line cm-markdown-code-line-last"></div>')
@@ -154,7 +175,7 @@ if(test){
  blockToken.textContent=' --help'
  sample.querySelector('.cm-markdown-code-line-first + div').append(blockToken)
  const chatStrong=document.createElement('strong')
- chatStrong.textContent='聊天区'
+ chatStrong.innerHTML='<span>聊天区</span>'
  wrap.querySelectorAll('p')[1].append(chatStrong)
  // Use CodeMirror source offsets. Pre-tagging spans would hide failures in link detection.
  const cases=[
@@ -166,12 +187,13 @@ if(test){
    ['短引用','[短引用][]','link'],
    ['隐式引用','[隐式引用]','link'],
  ]
- const links=cases.map(([label,text])=>{
+ const links=cases.map(([label,text],index)=>{
    const row=document.createElement('div')
    row.className='cm-line'
    const span=document.createElement('span')
    span.className='test-token'
-   span.textContent=label
+   const labelNode=index===0?span.appendChild(document.createElement('span')):span
+   labelNode.textContent=label
    const source=[text,'[station]: https://example.org','[短引用]: https://example.org','[隐式引用]: https://example.org'].join('\\n')
    const doc={length:source.length,lineAt:()=>({text,from:0}),toString:()=>source}
    span.cmTile={posAtStart:text.indexOf(label),root:{view:{state:{doc}}}}
@@ -194,12 +216,19 @@ if(test){
    first.parentElement.append(row)
  }
  document.body.append(wrap)
- await new Promise(resolve=>setTimeout(resolve,300))
  try{
+ await settled('首次挂载')
  const sheet=document.getElementById('local-codex-reader').sheet
+ if(sheet.disabled)throw Error('首次挂载后未启用阅读主题')
  const read=()=>Array.from(wrap.querySelectorAll('p'),n=>[getComputedStyle(n).fontSize,getComputedStyle(n).lineHeight])
  const chatStyle=()=>['fontWeight','backgroundImage','textDecorationLine'].map(k=>getComputedStyle(chatStrong)[k]).join(';')
- sheet.disabled=true;const before=read(),chatBefore=chatStyle();sheet.disabled=false
+ // Compare with the client's own style in the same frame. Its styles can
+ // finish loading between scrolling frames in a fresh profile.
+ const withoutTheme=measure=>{
+   sheet.disabled=true
+   try{return measure()}finally{sheet.disabled=false}
+ }
+ const chatIsolated=()=>chatStyle()===withoutTheme(chatStyle)
  const setting=name=>getComputedStyle(sample).getPropertyValue('--cr-'+name).trim()
  const amount=name=>parseFloat(setting(name))
  const quoteIndent=(amount('quote-pad-x')+34)+'px'
@@ -210,13 +239,13 @@ if(test){
      strong.backgroundImage.includes('linear-gradient')&&strong.textDecorationLine==='underline'&&
      strong.textDecorationStyle===setting('strong-style')&&strong.boxDecorationBreak==='clone'&&
      strike.textDecorationLine==='line-through'&&strike.backgroundImage==='none'
- })&&prose.firstElementChild.getClientRects().length>1&&chatStyle()===chatBefore
+ })&&prose.firstElementChild.getClientRects().length>1&&chatIsolated()
  // Simulate replacing a visible row after scrolling; the old Range is no longer usable.
  const replacement=links[0].cloneNode(true)
  replacement.cmTile=links[0].cmTile
  links[0].replaceWith(replacement)
  links[0]=replacement
- await Promise.resolve()
+ await settled('替换链接行')
  const colors=()=>Array.from(wrap.querySelectorAll('h2'),n=>getComputedStyle(n).color)
  const scroller=sample.closest('.cm-scroller')
  const widths=()=>[...table.children].map(row=>[...row.children].map(c=>c.offsetWidth))
@@ -231,15 +260,20 @@ if(test){
    return parseFloat(c.paddingLeft)===amount('page-padding')&&parseFloat(c.paddingRight)+gap===amount('page-padding')&&
      parseFloat(getComputedStyle(legacy.parentElement).paddingLeft)>=30
  })
- const shades=['light','dark'].map(mode=>{
+ // Ask the actual text node's parent for its color. CodeMirror can nest a
+ // token inside spans or place its text directly in the line.
+ const highlightColor=(el,key,word)=>{
+   const name='reader-'+key
+   const range=[...CSS.highlights.get(name)??[]].find(r=>el.contains(r.startContainer)&&r.toString()===word)
+   if(!range)throw Error('高亮范围缺失 '+key)
+   return getComputedStyle(range.startContainer.parentElement,'::highlight('+name+')').color
+ }
+ const modes=['light','dark']
+ const shades=modes.map(mode=>{
  wrap.style.colorScheme=mode
  sheet.disabled=true;const original=colors();sheet.disabled=false
  const [heading,chat]=colors()
- const linkColors=links.map((n,i)=>{
-   const key='reader-'+cases[i][2]
-   const painted=[...CSS.highlights.get(key)??[]].some(r=>r.startContainer===n.firstChild && r.toString()===n.textContent)
-   return painted && getComputedStyle(n,'::highlight('+key+')').color
- })
+ const linkColors=links.map((n,i)=>highlightColor(n,cases[i][2],n.textContent))
  const same=chat===original[1] && getComputedStyle(sample.querySelector('.file-editor-heading')).color===heading
  const body=getComputedStyle(sample).color
  const list=[...wrap.querySelectorAll('li,.cm-line:has(> .cm-markdown-list-marker)')].map(n=>getComputedStyle(n))
@@ -287,8 +321,7 @@ if(test){
  })
  const bg=s=>getComputedStyle(wrap.querySelector(s)).backgroundColor
  const syntax=['call','string','var'].every(k=>CSS.highlights.get('reader-'+k)?.size)
- // Recycle rows and shift every sibling index. Check the first microtask
- // after each edit, before a timer or another frame can hide a flash.
+ // Recycle rows and shift every sibling index before each paint.
  const gap=document.createElement('div')
  const smallHeading=sample.querySelectorAll('.file-editor-heading')[5]
  const codeLine=sample.querySelector('.cm-markdown-code-line-first + div')
@@ -314,7 +347,7 @@ if(test){
    links[0].replaceWith(next)
    links[0]=next
    codeLine.firstChild.replaceWith(codeLine.firstChild.cloneNode())
-   await Promise.resolve()
+   await settled('滚动第 '+pass+' 轮')
    const grid=getComputedStyle(fragment).gridTemplateColumns
    tracks??=grid
    const problems=[
@@ -324,7 +357,7 @@ if(test){
      ['引用',alerts.every(a=>getComputedStyle(a.marker).fontSize==='0px'&&getComputedStyle(a.message).backgroundColor===token(a.kind+'-bg'))],
      ['链接',painted('link',next)],
      ['代码',painted('call',codeLine)&&painted('string',codeLine)],
-     ['对话',chatStyle()===chatBefore],
+     ['对话',chatIsolated()],
    ].filter(([,ok])=>!ok)
    if(problems.length)throw Error('滚动第 '+pass+' 轮样式变化 '+problems.map(([name])=>name))
  }
@@ -346,7 +379,7 @@ if(test){
  message.textContent='中间一行'
  mount(message,['> [!TIP]','> 开始','> 中间一行','> 结束'],2)
  sample.append(gap,excerpt,message)
- await Promise.resolve()
+ await settled('长代码和引用')
  if(!painted('comment',excerpt)||!painted('number',excerpt))throw Error('长代码块首行移出视口后丢失高亮')
  const middle=getComputedStyle(message)
  if(middle.backgroundColor!==token('tip-bg')||middle.paddingTop!=='0px'||middle.paddingBottom!=='0px'||middle.paddingLeft!==quoteIndent)throw Error('长引用被截断后底色或留白变化')
@@ -358,10 +391,10 @@ if(test){
  const baseline=rhythm()
  const rows=[...sample.children]
  sample.replaceChildren(prose)
- await Promise.resolve()
+ await settled('纯正文视口')
  if(rhythm()!==baseline)throw Error('滚动时正文字号或行高变化')
  sample.replaceChildren(...rows)
- await Promise.resolve()
+ await settled('恢复可见行')
  // Measure the line-to-line distance, including the separator represented
  // by a real CodeMirror blank row, and the other preview's adjacent p tags.
  const makeLine=text=>{
@@ -381,10 +414,10 @@ if(test){
  const codeHeader=sample.querySelector('.cm-markdown-code-line-first').cloneNode(false)
  codeHeader.dataset.language='typescript'
  const example=codeLine.cloneNode(false)
- example.textContent='type Report = { tide: number }; const data = { tide: 1.5, id: "north" }; function check() { return /ab/.test("xy") } // comment'
+ example.innerHTML='type Report = { tide: number }; const data = { tide: 1.5, id: <span><span>"north"</span></span> }; function check() { return /ab/.test("xy") } // comment'
  const codeEnd=sample.querySelector('.cm-markdown-code-line-last').cloneNode(false)
  sample.append(codeHeader,example,codeEnd)
- await Promise.resolve()
+ await settled('段落与语法颜色')
  const box=el=>el.getBoundingClientRect()
  const lineStep=box(b).top-box(a).top
  const paragraphStep=box(c).top-box(b).top
@@ -393,17 +426,40 @@ if(test){
     !near(paragraphStep-lineStep,amount('paragraph-gap'))||!near(box(q).top-box(p).bottom,amount('paragraph-gap'))||
     !near(box(sectionGap).height,lineStep))throw Error('段落间距或普通行距检查失败 '+[lineStep,paragraphStep,box(q).top-box(p).bottom,box(sectionGap).height])
  const swatches={key:'const',type:'Report',property:'tide',number:'1.5',string:'"north"',call:'check',regexp:'/ab/',comment:'// comment',var:'$HOME'}
- const codeColors=Object.entries(swatches).map(([key,word])=>{
-   const el=key==='var'?codeLine:example
-   const ranges=CSS.highlights.get('reader-'+key)
-   const color=getComputedStyle(el,'::highlight(reader-'+key+')').color
-   if(![...ranges??[]].some(r=>el.contains(r.startContainer)&&r.toString()===word)||
-      color!==token(key==='var'?'variable':key))throw Error('语法颜色检查失败 '+key)
-   return color
+ // Even a range registered under a Reader name must not style chat text.
+ const names=[...new Set([...Object.keys(swatches),...cases.map(item=>item[2])])]
+ const chatToken=chatStrong.firstElementChild
+ const chatColors=()=>names.map(key=>getComputedStyle(chatToken,'::highlight(reader-'+key+')').color)
+ const probe=new Range()
+ probe.selectNodeContents(chatToken.firstChild)
+ const groups=names.map(key=>{
+   const group=CSS.highlights.get('reader-'+key)
+   if(!group||[...group].some(r=>!sample.contains(r.startContainer)))throw Error('高亮范围缺失或超出预览 '+key)
+   return group
  })
- if(new Set(codeColors).size!==codeColors.length)throw Error('代码颜色重复')
+ try{
+   for(const group of groups)group.add(probe)
+   for(const mode of modes){
+     wrap.style.colorScheme=mode
+     sheet.disabled=true
+     const unstyled=chatColors()
+     sheet.disabled=false
+     chatColors().forEach((color,i)=>{
+       if(color!==unstyled[i])throw Error('阅读高亮影响聊天区 '+mode+' '+names[i])
+     })
+     const codeColors=Object.entries(swatches).map(([key,word])=>{
+       const color=highlightColor(key==='var'?codeLine:example,key,word)
+       if(color!==token(key==='var'?'variable':key))throw Error('语法颜色检查失败 '+mode+' '+key)
+       return color
+     })
+     if(new Set(codeColors).size!==codeColors.length)throw Error('代码颜色重复 '+mode)
+   }
+ }finally{
+   sheet.disabled=false
+   for(const group of groups)group.delete(probe)
+ }
  for(const el of [a,b,blank,c,sectionGap,afterGap,p,q,codeHeader,example,codeEnd])el.remove()
- await Promise.resolve()
+ await settled('移除测试段落')
  const marks=[...wrap.querySelectorAll('.file-editor-heading')].map(el=>{
    const c=getComputedStyle(el)
    return c.backgroundImage.includes('gradient')?parseFloat(c.backgroundSize):0
@@ -422,7 +478,94 @@ if(test){
     font(getComputedStyle(smallHeading).fontFamily)!==font(setting('heading-font'))||
     getComputedStyle(codeLine).fontSize!==setting('code-size')||
     getComputedStyle(table).borderTopLeftRadius!==setting('table-radius'))throw Error('主题字体、字号或圆角不匹配')
- return {before,after:read(),shades,emphasis,syntax,codeColors:codeColors.length,lineStep,paragraphStep,autoTable,scrollTable,marks,headings,code:bg('.cm-markdown-code-line-first + div')===token('code-bg')}
+ const report={before:withoutTheme(read),after:read(),shades,emphasis,syntax,codeColors:Object.keys(swatches).length,lineStep,paragraphStep,autoTable,scrollTable,marks,headings,code:bg('.cm-markdown-code-line-first + div')===token('code-bg')}
+
+ // Exercise chat updates both alongside the editor and with all files closed.
+ const updateChat=async roots=>{
+   const before=window.__readerStats().renders
+   const messages=document.createElement('div')
+   messages.className='text-size-chat'
+   messages.innerHTML='<p>消息</p>'.repeat(128)
+   wrap.append(messages)
+   await settled('插入聊天记录',roots)
+   for(const item of messages.children){
+     item.firstChild.data+='更新'
+     item.className='streaming'
+   }
+   await settled('流式更新',roots)
+   messages.remove()
+   const after=await settled('移除聊天记录',roots)
+   if(after.renders!==before)throw Error('聊天内容变化触发了预览排版')
+   if(sheet.disabled!==(roots===0))throw Error('聊天内容变化干扰了阅读主题开关')
+ }
+ const idle=async stage=>{
+   const state=await settled(stage,0)
+   if(!sheet.disabled)throw Error(stage+' 后未停用阅读主题')
+   if(state.layouts||[...CSS.highlights.keys()].some(key=>key.startsWith('reader-')))
+     throw Error(stage+' 后仍有局部样式或高亮')
+ }
+ const legacyPanel=wrap.firstElementChild
+ const surface=sample.closest('[data-editor-search-surface]')
+ legacyPanel.remove()
+ await settled('关闭旧版预览')
+ await updateChat(1)
+
+ // Separate editors share one CSS highlight registry.
+ const second=surface.cloneNode(false)
+ second.innerHTML='<div class="cm-editor"><div class="cm-scroller"><div class="cm-content" data-language="markdown"></div></div></div>'
+ const other=second.querySelector('.cm-content')
+ for(const node of [codeLine.previousElementSibling,codeLine,codeLine.nextElementSibling,table])other.append(node.cloneNode(true))
+ const calls=CSS.highlights.get('reader-call').size
+ wrap.append(second)
+ const both=await settled('第二个编辑器',2)
+ if(both.layouts!==2||!painted('call',codeLine)||!painted('call',other))throw Error('多编辑器高亮或排版遗漏')
+ second.remove()
+ const one=await settled('移除第二个编辑器')
+ if(one.layouts!==1||!painted('call',codeLine)||CSS.highlights.get('reader-call').size!==calls)
+   throw Error('关闭单个编辑器后高亮或样式未正确更新')
+
+ // Move the original scroller without changing the identity of its content.
+ const oldHost=scroller.parentElement
+ const newHost=oldHost.cloneNode(false)
+ oldHost.replaceWith(newHost)
+ newHost.append(scroller)
+ const moved=await settled('更换编辑器外壳')
+ const layout=newHost.querySelector(':scope > style')
+ if(moved.layouts!==1||!layout||oldHost.querySelector(':scope > style'))
+   throw Error('局部样式未随编辑器迁移')
+ layout.remove()
+ await settled('恢复丢失的局部样式')
+ if(!newHost.querySelector(':scope > style'))throw Error('布局样式丢失后未恢复')
+
+ // The same editor can switch languages without replacing any child nodes.
+ sample.dataset.language='text'
+ await idle('切换至纯文本')
+ sample.dataset.language='markdown'
+ await settled('恢复 Markdown')
+ if(sheet.disabled||!painted('call',codeLine))throw Error('切回 Markdown 后主题或高亮未恢复')
+ surface.remove()
+ await idle('关闭文件')
+ await updateChat(0)
+ wrap.prepend(legacyPanel)
+ await settled('仅有旧版预览',0)
+ if(sheet.disabled||getComputedStyle(legacy.parentElement).getPropertyValue('--reader-version').trim()!=='1')
+   throw Error('旧版预览未恢复主题')
+ legacyPanel.remove()
+ await idle('关闭旧版预览')
+ wrap.append(surface)
+ const remounted=await settled('重新挂载文件')
+ if(sheet.disabled||remounted.layouts!==1||!painted('call',codeLine)||!painted('link',links[0]))
+   throw Error('文件重新挂载时缺少主题、排版或高亮')
+ surface.remove()
+ await idle('最后一个文件卸载')
+ for(let i=0;i<20;i++){
+   wrap.append(surface)
+   const mounted=await settled('重复打开文件')
+   if(mounted.layouts!==1||sheet.disabled||!painted('call',codeLine))throw Error('重复挂载失败')
+   surface.remove()
+   await idle('重复卸载文件')
+ }
+ return report
  }finally{wrap.remove()}
  })()`)
  console.log(result)
@@ -431,6 +574,10 @@ if(test){
  if(!result.syntax||!result.code)throw Error('代码检查失败')
  if(result.shades.some(({same,valid})=>!same||!valid))throw Error('预览配色或聊天隔离检查失败')
  if(String(result.after[1])!==String(result.before[1]))throw Error('样式检查失败')
+ if(process.argv[4]==='--perf'){
+   const {testSwitches}=await import('./reader-perf.mjs')
+   await testSwitches(expression=>evaluate(sid,expression),library,readLocal('./highlight.js'))
+ }
  console.log('测试通过')
  }catch(e){console.error(e.message);process.exitCode=1}
  finally{app.kill()}
