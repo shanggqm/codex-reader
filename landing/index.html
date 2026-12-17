@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Reader — 给 Codex 的 Markdown 换一套书页排版</title>
+  <meta name="description" content="为 macOS 上的 Codex 桌面端添加 Markdown 阅读模式。对比原生预览，试读烟雨江南和如沐春风，了解安装与切换方法。">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 44 38">
+    <g fill="currentColor"><path d="M1 7c7 0 14 3 19.8 8v20C13 30 7 29 1 29Z"/><path d="M43 7c-7 0-14 3-19.8 8v20C31 30 37 29 43 29Z"/><path d="M6 2Q16 3 21 12Q14 6 6 5ZM38 2Q28 3 23 12Q30 6 38 5Z"/></g>
+    <path d="M5 14q6 .4 12 4M5 19q6 .4 12 4M5 24q6 .4 12 4M39 14q-6 .4-12 4M39 19q-6 .4-12 4M39 24q-6 .4-12 4" stroke="var(--paper)" stroke-width="1.5" fill="none"/>
+  </symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</svg>
+<header class="wrap">
+  <a href="#top" class="brand"><svg><use href="#mark"/></svg>Codex Reader</a>
+  <nav aria-label="导航">
+    <a href="#compare">排版对比</a><a href="#how">实现原理</a><a href="#themes">内置主题</a>
+    <a href="#install">安装指南 <svg class="icon"><use href="#upRight"/></svg></a>
+  </nav>
+</header>
+<main>
+  <section class="hero wrap">
+    <div class="intro">
+      <div class="eyebrow">Markdown 阅读模式 <span> / </span> macOS</div>
+      <h1>读份文档，<br>还得切出 <span>Codex</span><em>？</em></h1>
+      <p>标题紧挨正文，连加粗的重点都得逐行找。<br>用 Codex Reader 给原生预览换一套书页排版。</p>
+      <div class="actions">
+        <a href="#install" class="primary"><svg class="icon"><use href="#term"/></svg>安装 Codex Reader</a>
+        <a href="#compare">看排版对比 <svg class="icon"><use href="#down"/></svg></a>
+      </div>
+    </div>
+    <img class="hero-art" alt="翻开的书页间，群山在雾里起伏，一叶扁舟划过湖心" src="book.webp" fetchpriority="high">
+  </section>
+  <section id="compare" class="wrap">
+    <div class="spread" data-view="1">
+      <div class="spread-title">
+        <button type="button" data-side="0"><span class="dot"></span>Codex 原生预览</button>
+        <button type="button" data-side="1"><span class="dot"></span>Codex Reader <span class="edition">烟雨江南</span></button>
+      </div>
+      <div class="proofs">
+        <button class="proof" data-image="0" aria-label="放大原生预览"><img src="0.png" alt="离线优先的同步设计，原生预览"><svg class="icon"><use href="#zoom"/></svg></button>
+        <button class="proof" data-image="1" aria-label="放大烟雨江南预览"><img src="1.png" alt="离线优先的同步设计，烟雨江南"><svg class="icon"><use href="#zoom"/></svg></button>
+      </div>
+    </div>
+    <div class="caption"><span><code>同步设计.md</code> · Codex 桌面端截图</span>
+      <button class="text-link" data-image="1">对照看全文 <svg class="icon"><use href="#upRight"/></svg></button>
+    </div>
+  </section>
+  <section id="how">
+    <div class="wrap method">
+      <div>
+        <h2>不动原应用，<br>怎么改排版？</h2>
+        <p>Codex 官方不支持给 Markdown 预览装主题。我们逆向分析了桌面端的前端源码，弄清了标题、表格和代码块是怎么渲染的。</p>
+        <p>这个无侵入的 Hack 只在用 <code>cmr</code> 启动时生效。它通过本地调试管道加载样式和高亮脚本，保留原应用包、文档和聊天样式。</p>
+      </div>
+      <figure class="drawing">
+        <svg viewBox="0 0 540 255" role="img" aria-label="把排版层叠加到原生预览上，原应用保持不变" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" fill="none">
+          <defs>
+            <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v5" stroke-width="1" stroke="#8f9b91"/></pattern>
+            <g id="sheet"><path d="M18 77 179 11 343 69 181 139Z"/></g>
+          </defs>
+          <g transform="translate(0 97)">
+            <path fill="url(#hatch)" d="M18 77v11l163 62 162-70V69l-162 70z"/>
+            <path d="M181 139v11"/><use href="#sheet" fill="#2e3934"/>
+            <path d="m52 77 122-50m-105 56 93-38m-68 48 122-51M110 99l83-35m-67 41 121-51m-91 62 103-44m-87 50 122-52" stroke="#a2ada7" stroke-width="3"/>
+          </g>
+          <path stroke-dasharray="3 5" opacity=".65" d="M18 77v97m163-35v97m162-167v97M179 11v97"/>
+          <use href="#sheet" fill="#26332f"/>
+          <path d="m54 77 57-24" stroke="#f08165" stroke-width="8"/>
+          <path d="m76 85 118-49M89 90l118-49M102 95l87-36m-62 46 115-48m-102 53 115-48m-100 53 60-26" stroke-width="3"/>
+          <path d="m116 101 44-18" stroke="#f08165" stroke-width="4"/>
+          <path d="M268 72h105l24-26h123M266 176h107l24-26h123" stroke-width="1" stroke="#98a39c"/>
+          <circle cx="268" cy="72" r="4" fill="#f08165" stroke="none"/><circle cx="266" cy="176" r="4" fill="currentColor"/>
+          <g stroke="none" fill="currentColor" font-size="16" font-family="system-ui,sans-serif"><text x="400" y="35">阅读主题</text><text x="400" y="139">原生预览</text><g font-size="12" font-family="monospace" opacity=".75"><text x="400" y="64">CSS + JS</text><text x="400" y="168">Codex</text></g></g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+  <section id="themes" class="wrap">
+    <div class="heading">
+      <div><h2>两套内置主题</h2><p>在终端运行对应命令，直接切换当前窗口的主题。</p></div>
+      <div class="modes" role="group" aria-label="主题样张配色"><button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>浅色</button><button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>深色</button></div>
+    </div>
+    <div class="themes">
+      <article>
+        <div class="landscape"><img src="mist.webp" alt=""><div><h3>烟雨江南</h3><i>Misty Jiangnan</i></div></div>
+        <div class="theme-meta"><span>宋体 · 17 px · 1.92 倍行高</span><span class="swatches" aria-label="松烟、青瓷、朱砂、素笺"><i></i><i></i><i></i><i></i></span></div>
+        <button class="sample" data-image="1" aria-label="试读烟雨江南"><img src="1.png" alt="烟雨江南的表格与代码示例"></button>
+        <div class="theme-actions"><button class="text-link" data-image="1">查看完整样张 <svg class="icon"><use href="#upRight"/></svg></button><button class="copy" data-copy="cmr 1">cmr 1 <svg class="icon"><use href="#copy"/></svg></button></div>
+      </article>
+      <article>
+        <div class="landscape"><img src="spring.webp" alt=""><div><h3>如沐春风</h3><i>Spring Breeze</i></div></div>
+        <div class="theme-meta"><span>苹方 · 16 px · 1.85 倍行高</span><span class="swatches" aria-label="玄黑、清蓝、岩灰、薄雾"><i></i><i></i><i></i><i></i></span></div>
+        <button class="sample" data-image="2" aria-label="试读如沐春风"><img src="2.png" alt="如沐春风的表格与代码示例"></button>
+        <div class="theme-actions"><button class="text-link" data-image="2">查看完整样张 <svg class="icon"><use href="#upRight"/></svg></button><button class="copy" data-copy="cmr 2">cmr 2 <svg class="icon"><use href="#copy"/></svg></button></div>
+      </article>
+    </div>
+  </section>
+  <section id="install" class="wrap">
+    <div class="install-head">
+      <h2>安装阅读模式</h2>
+      <p>适用于 macOS 上的 Codex 桌面端。<br>请先准备好 Node.js 20+ 和 npm。</p>
+    </div>
+    <div class="instructions">
+      <div class="tabs" aria-label="安装方式" role="group">
+        <button aria-pressed="true">手动安装</button><button aria-pressed="false">Codex 提示词</button><button aria-pressed="false">Skydive 提示词</button>
+      </div>
+      <ol class="steps">
+        <li>在 Mac 的「终端」里运行<pre><code>npm install -g @easyuseai/codex-md-reader@latest</code><button aria-label="复制安装命令" data-copy><svg class="icon"><use href="#copy"/></svg></button></pre></li>
+        <li>保存工作，回到 Codex，按 <kbd>⌘</kbd> <kbd>Q</kbd> 手动完全退出。</li>
+        <li>回到「终端」，用「如沐春风」启动 Codex<pre><code>cmr 2</code><button aria-label="复制启动命令" data-copy><svg class="icon"><use href="#copy"/></svg></button></pre></li>
+      </ol>
+      <div class="prompt" hidden>
+        <p></p><blockquote></blockquote>
+        <button class="primary" data-copy><svg class="icon"><use href="#copy"/></svg>复制提示词</button>
+      </div>
+      <p class="notice">Codex Reader 是第三方工具。调试管道有权访问窗口内容，请只运行可信来源的包。</p>
+      <details open><summary>下次怎么打开？</summary><p>启动后，在 Codex 中打开任意 .md 文件。下次在终端输入 <code>cmr</code>，就能沿用上次的主题。输入 <code>cmr list</code> 查看所有可用主题。</p></details>
+      <details><summary>怎么恢复原来的排版？</summary><p>按 ⌘Q 完全退出阅读模式，从原应用图标启动即可。如果要卸载，退出后依次执行 <code>cmr uninstall</code> 和 <code>npm uninstall -g @easyuseai/codex-md-reader</code>。</p></details>
+      <details><summary>装好了，预览却没变化？</summary><p>先用 <code>cmr status</code> 检查运行状态。如果已从原图标启动，请完全退出后再运行 <code>cmr 2</code>。客户端更新可能影响兼容性，可用 <code>cmr test 2</code> 检查示例预览。</p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>Codex Reader</a><a href="#top">回到顶部 <svg class="icon"><use href="#down"/></svg></a></footer>
+<dialog aria-label="完整排版对比">
+  <div class="viewer-head"><button>原生预览</button><button>烟雨江南</button><button>如沐春风</button><button aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
+  <div class="viewer-body"><img alt=""></div>
+</dialog>
+<output role="status"></output>
+<script src="page.js"></script>
+</body></html>

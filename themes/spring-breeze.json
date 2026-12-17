@@ -1,0 +1,22 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "id": "spring-breeze",
+  "zh": "如沐春风",
+  "en": "Spring Breeze",
+  "description": "薄灰纸面，苹方正文。以一笔清蓝串起标题、链接和重点。",
+  "palette": {
+    "paper":  { "name": "薄雾", "light": "#fafafa", "dark": "#1e1e20" },
+    "ink":    { "name": "炭灰", "light": "#333333", "dark": "#d8d8dc" },
+    "title":  { "name": "玄黑", "light": "#1d1d1f", "dark": "#f5f5f7" },
+    "muted":  { "name": "岩灰", "light": "#626267", "dark": "#aeaeb2" },
+    "accent": { "name": "清蓝", "light": "#0066cc", "dark": "#64b5ff" },
+    "rule":   { "name": "银灰", "light": "#e5e5ea", "dark": "#424245" }
+  },
+  "tokens": {
+    "text": {
+      "list": { "light": "#2e2e2e", "dark": "#d8d8dc" },
+      "strike": { "light": "#717175", "dark": "#99999f" }
+    }
+  }
+}

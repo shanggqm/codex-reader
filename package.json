@@ -1,0 +1,60 @@
+{
+  "name": "@easyuseai/codex-md-reader",
+  "version": "0.2.0",
+  "description": "用于 macOS Codex 桌面端 Markdown 文件预览的非官方阅读主题和独立启动脚本",
+  "license": "MIT",
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "codex-md-reader": "cli.mjs",
+    "cmr": "cli.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "cli.mjs",
+    "app.mjs",
+    "launch.mjs",
+    "theme.mjs",
+    "design-tokens.mjs",
+    "preview.css",
+    "diagrams.css",
+    "highlight.js",
+    "swatches.template.html",
+    "theme.schema.json",
+    "themes/spring-breeze.json",
+    "themes/misty-jiangnan.json",
+    "THEMING.md",
+    "USAGE.md",
+    "install.command"
+  ],
+  "scripts": {
+    "build": "node theme.mjs build",
+    "test": "node --test theme.test.mjs distribution.test.mjs",
+    "test:preview": "node launch.mjs --test spring-breeze && node launch.mjs --test misty-jiangnan",
+    "dist": "node distribute.mjs",
+    "test:dist": "node verify-dist.mjs"
+  },
+  "dependencies": {
+    "@highlightjs/cdn-assets": "11.11.1",
+    "ajv": "8.20.0"
+  },
+  "bundleDependencies": [
+    "@highlightjs/cdn-assets",
+    "ajv"
+  ],
+  "keywords": [
+    "codex",
+    "markdown",
+    "reader",
+    "theme",
+    "macos"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+/reader.css
+/Codex-Reader.html
+/landing/preview.png
+__pycache__/

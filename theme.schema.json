@@ -1,0 +1,1201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Codex Reader · 主题描述 v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "../theme.schema.json"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "zh": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^*/<>\\x00-\\x1f]+$",
+      "not": {
+        "pattern": "^\\s*$"
+      }
+    },
+    "en": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^*/<>\\x00-\\x1f]+$",
+      "not": {
+        "pattern": "^\\s*$"
+      }
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "\\S"
+    },
+    "palette": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "maxLength": 48
+      },
+      "required": [
+        "paper",
+        "ink",
+        "title",
+        "muted",
+        "accent",
+        "rule"
+      ],
+      "properties": {
+        "paper": {
+          "$ref": "#/$defs/swatch",
+          "title": "纸色"
+        },
+        "ink": {
+          "$ref": "#/$defs/swatch",
+          "title": "正文"
+        },
+        "title": {
+          "$ref": "#/$defs/swatch",
+          "title": "标题"
+        },
+        "muted": {
+          "$ref": "#/$defs/swatch",
+          "title": "次要文字"
+        },
+        "accent": {
+          "$ref": "#/$defs/swatch",
+          "title": "主色"
+        },
+        "rule": {
+          "$ref": "#/$defs/swatch",
+          "title": "分隔线"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/swatch"
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "title": "纸面与文字",
+          "type": "object",
+          "properties": {
+            "paper": {
+              "title": "纸色",
+              "$ref": "#/$defs/color",
+              "default": "{palette.paper}"
+            },
+            "body": {
+              "title": "正文",
+              "$ref": "#/$defs/color",
+              "default": "{palette.ink}"
+            },
+            "heading": {
+              "title": "标题",
+              "$ref": "#/$defs/color",
+              "default": "{palette.title}"
+            },
+            "secondary": {
+              "title": "辅助文字",
+              "$ref": "#/$defs/color",
+              "default": "{palette.muted}"
+            },
+            "list": {
+              "title": "列表",
+              "$ref": "#/$defs/color",
+              "default": "{text.body}"
+            },
+            "marker": {
+              "title": "列表符号",
+              "$ref": "#/$defs/color",
+              "default": "{text.secondary}"
+            },
+            "strike": {
+              "title": "删除线",
+              "$ref": "#/$defs/color",
+              "default": "{text.secondary}"
+            },
+            "rule": {
+              "title": "分隔线",
+              "$ref": "#/$defs/color",
+              "default": "{palette.rule}"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "links": {
+          "title": "链接",
+          "type": "object",
+          "properties": {
+            "link": {
+              "title": "网页",
+              "$ref": "#/$defs/color",
+              "default": "{palette.accent}"
+            },
+            "local": {
+              "title": "文件",
+              "$ref": "#/$defs/color",
+              "default": "{links.link}"
+            },
+            "anchor": {
+              "title": "页内跳转",
+              "$ref": "#/$defs/color",
+              "default": "{links.link}"
+            },
+            "mail": {
+              "title": "邮箱",
+              "$ref": "#/$defs/color",
+              "default": "{links.link}"
+            },
+            "hover": {
+              "title": "悬停",
+              "$ref": "#/$defs/color",
+              "default": "{links.link}"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "typography": {
+          "title": "正文与版心",
+          "type": "object",
+          "properties": {
+            "body-font": {
+              "title": "正文字体栈",
+              "$ref": "#/$defs/font",
+              "default": [
+                "PingFang SC",
+                "system-ui",
+                "sans-serif"
+              ]
+            },
+            "body-size": {
+              "title": "正文字号",
+              "$ref": "#/$defs/size",
+              "default": 16
+            },
+            "body-weight": {
+              "title": "正文字重",
+              "$ref": "#/$defs/weight",
+              "default": 400
+            },
+            "list-weight": {
+              "title": "列表字重",
+              "$ref": "#/$defs/weight",
+              "default": 500
+            },
+            "leading": {
+              "title": "正文行高倍数",
+              "$ref": "#/$defs/leading",
+              "default": 1.85
+            },
+            "paragraph-gap": {
+              "title": "换段额外间距",
+              "$ref": "#/$defs/inset",
+              "default": 2
+            },
+            "page-padding": {
+              "title": "两侧留白",
+              "$ref": "#/$defs/gutter",
+              "default": 40
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "headings": {
+          "title": "六级标题",
+          "type": "object",
+          "properties": {
+            "heading-font": {
+              "title": "标题字体栈",
+              "$ref": "#/$defs/font",
+              "default": [
+                "PingFang SC",
+                "system-ui",
+                "sans-serif"
+              ]
+            },
+            "heading-weight": {
+              "title": "标题字重",
+              "$ref": "#/$defs/weight",
+              "default": 600
+            },
+            "heading-leading": {
+              "title": "标题行高倍数",
+              "$ref": "#/$defs/leading",
+              "default": 1.4
+            },
+            "heading-tracking": {
+              "title": "标题字距",
+              "$ref": "#/$defs/tracking",
+              "default": 0
+            },
+            "heading-mark": {
+              "title": "标题底纹",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{links.link}",
+                "percent": 22
+              }
+            },
+            "h1": {
+              "title": "H1 字号",
+              "$ref": "#/$defs/size",
+              "default": 34
+            },
+            "mark1": {
+              "title": "H1 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 95
+            },
+            "pad1": {
+              "title": "H1 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                25,
+                12
+              ]
+            },
+            "h2": {
+              "title": "H2 字号",
+              "$ref": "#/$defs/size",
+              "default": 30
+            },
+            "mark2": {
+              "title": "H2 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 80
+            },
+            "pad2": {
+              "title": "H2 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                22,
+                10
+              ]
+            },
+            "h3": {
+              "title": "H3 字号",
+              "$ref": "#/$defs/size",
+              "default": 26
+            },
+            "mark3": {
+              "title": "H3 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 65
+            },
+            "pad3": {
+              "title": "H3 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                19,
+                8
+              ]
+            },
+            "h4": {
+              "title": "H4 字号",
+              "$ref": "#/$defs/size",
+              "default": 22
+            },
+            "mark4": {
+              "title": "H4 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 50
+            },
+            "pad4": {
+              "title": "H4 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                16,
+                6
+              ]
+            },
+            "h5": {
+              "title": "H5 字号",
+              "$ref": "#/$defs/size",
+              "default": 18
+            },
+            "mark5": {
+              "title": "H5 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 35
+            },
+            "pad5": {
+              "title": "H5 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                13,
+                4
+              ]
+            },
+            "h6": {
+              "title": "H6 字号",
+              "$ref": "#/$defs/size",
+              "default": 16
+            },
+            "mark6": {
+              "title": "H6 底纹长度",
+              "$ref": "#/$defs/percent",
+              "default": 20
+            },
+            "pad6": {
+              "title": "H6 上下留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                10,
+                2
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "emphasis": {
+          "title": "强调",
+          "type": "object",
+          "properties": {
+            "strong": {
+              "title": "粗体",
+              "$ref": "#/$defs/color",
+              "default": "{text.heading}"
+            },
+            "strong-weight": {
+              "title": "粗体字重",
+              "$ref": "#/$defs/weight",
+              "default": 600
+            },
+            "strong-mark": {
+              "title": "强调底纹",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{links.link}",
+                "percent": 16,
+                "darkPercent": 24
+              }
+            },
+            "strong-wave": {
+              "title": "强调下划线",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{links.link}",
+                "percent": 78
+              }
+            },
+            "strong-style": {
+              "title": "下划线样式",
+              "$ref": "#/$defs/underline",
+              "default": "wavy"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "quote": {
+          "title": "引用",
+          "type": "object",
+          "properties": {
+            "quote": {
+              "title": "引用文字",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#48484f",
+                "dark": "#d1d1d6"
+              }
+            },
+            "quote-bg": {
+              "title": "引用底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#f1f2f4",
+                "dark": "#29292d"
+              }
+            },
+            "quote-radius": {
+              "title": "圆角",
+              "$ref": "#/$defs/radius",
+              "default": 14
+            },
+            "quote-pad-x": {
+              "title": "左右留白",
+              "$ref": "#/$defs/inset",
+              "default": 24
+            },
+            "quote-pad-y": {
+              "title": "上下留白",
+              "$ref": "#/$defs/inset",
+              "default": 18
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "alerts": {
+          "title": "提示块",
+          "type": "object",
+          "properties": {
+            "note-bg": {
+              "title": "说明底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#eff6ff",
+                "dark": "#202f41"
+              }
+            },
+            "note-icon": {
+              "title": "说明图标",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#2474c5",
+                "dark": "#80bcff"
+              }
+            },
+            "tip-bg": {
+              "title": "提示底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#edf9f1",
+                "dark": "#1e332a"
+              }
+            },
+            "tip-icon": {
+              "title": "提示图标",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#218254",
+                "dark": "#77d6a2"
+              }
+            },
+            "important-bg": {
+              "title": "重点底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#f5f1fe",
+                "dark": "#312940"
+              }
+            },
+            "important-icon": {
+              "title": "重点图标",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#8056c0",
+                "dark": "#c4a5ff"
+              }
+            },
+            "warning-bg": {
+              "title": "警告底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#fff7e6",
+                "dark": "#38301f"
+              }
+            },
+            "warning-icon": {
+              "title": "警告图标",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#a76508",
+                "dark": "#ffce71"
+              }
+            },
+            "caution-bg": {
+              "title": "风险底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#fff0f1",
+                "dark": "#3b252a"
+              }
+            },
+            "caution-icon": {
+              "title": "风险图标",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#c33e4e",
+                "dark": "#ff929f"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inline": {
+          "title": "行内代码",
+          "type": "object",
+          "properties": {
+            "inline": {
+              "title": "行内文字",
+              "$ref": "#/$defs/color",
+              "default": "{text.list}"
+            },
+            "inline-bg": {
+              "title": "行内底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#ededf0",
+                "dark": "#161618"
+              }
+            },
+            "inline-weight": {
+              "title": "字重",
+              "$ref": "#/$defs/weight",
+              "default": 400
+            },
+            "inline-padding": {
+              "title": "左右留白",
+              "$ref": "#/$defs/inlineInset",
+              "default": 5
+            },
+            "inline-radius": {
+              "title": "圆角",
+              "$ref": "#/$defs/radius",
+              "default": 5
+            },
+            "inline-shadow": {
+              "title": "阴影偏移、模糊与明暗不透明度",
+              "$ref": "#/$defs/shadow",
+              "default": {
+                "y": 1,
+                "blur": 2,
+                "light": 9,
+                "dark": 24
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "table": {
+          "title": "表格",
+          "type": "object",
+          "properties": {
+            "border": {
+              "title": "边框",
+              "$ref": "#/$defs/color",
+              "default": "{text.rule}"
+            },
+            "table": {
+              "title": "表格底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#ffffff",
+                "dark": "#1c1c1e"
+              }
+            },
+            "stripe": {
+              "title": "隔行底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#fafafa",
+                "dark": "#232325"
+              }
+            },
+            "table-head": {
+              "title": "表头底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#f5f5f7",
+                "dark": "#2c2c2e"
+              }
+            },
+            "table-title": {
+              "title": "表头文字",
+              "$ref": "#/$defs/color",
+              "default": "{text.heading}"
+            },
+            "row-hover": {
+              "title": "悬停行",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#ededf0",
+                "dark": "#363639"
+              }
+            },
+            "table-column-min": {
+              "title": "最小列宽",
+              "$ref": "#/$defs/column",
+              "default": 84
+            },
+            "table-radius": {
+              "title": "圆角",
+              "$ref": "#/$defs/radius",
+              "default": 10
+            },
+            "table-size": {
+              "title": "表格字号",
+              "$ref": "#/$defs/size",
+              "default": 14
+            },
+            "table-leading": {
+              "title": "行高倍数",
+              "$ref": "#/$defs/leading",
+              "default": 1.65
+            },
+            "table-padding": {
+              "title": "上下、左右留白",
+              "$ref": "#/$defs/padding",
+              "default": [
+                10,
+                14
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "code": {
+          "title": "代码块",
+          "type": "object",
+          "properties": {
+            "code-bg": {
+              "title": "代码底色",
+              "$ref": "#/$defs/color",
+              "default": "#1c1c1e"
+            },
+            "code-fg": {
+              "title": "普通代码",
+              "$ref": "#/$defs/color",
+              "default": "#ebebf0"
+            },
+            "code-bar": {
+              "title": "标题栏",
+              "$ref": "#/$defs/color",
+              "default": "#28282b"
+            },
+            "code-rule": {
+              "title": "分隔线",
+              "$ref": "#/$defs/color",
+              "default": "#39393d"
+            },
+            "code-lang": {
+              "title": "语言名",
+              "$ref": "#/$defs/color",
+              "default": "#b6b6bc"
+            },
+            "red": {
+              "title": "关闭",
+              "$ref": "#/$defs/color",
+              "default": "#ff5f57"
+            },
+            "yellow": {
+              "title": "最小化",
+              "$ref": "#/$defs/color",
+              "default": "#febc2e"
+            },
+            "green": {
+              "title": "全屏",
+              "$ref": "#/$defs/color",
+              "default": "#28c840"
+            },
+            "code-font": {
+              "title": "等宽字体栈",
+              "$ref": "#/$defs/font",
+              "default": [
+                "SF Mono",
+                "Menlo",
+                "monospace"
+              ]
+            },
+            "code-size": {
+              "title": "代码字号",
+              "$ref": "#/$defs/size",
+              "default": 13
+            },
+            "code-leading": {
+              "title": "行高倍数",
+              "$ref": "#/$defs/leading",
+              "default": 1.7
+            },
+            "code-radius": {
+              "title": "圆角",
+              "$ref": "#/$defs/radius",
+              "default": 11
+            },
+            "code-inset": {
+              "title": "左右留白",
+              "$ref": "#/$defs/inset",
+              "default": 16
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "syntax": {
+          "title": "语法高亮",
+          "type": "object",
+          "properties": {
+            "key": {
+              "title": "关键字",
+              "$ref": "#/$defs/color",
+              "default": "#ff87b7"
+            },
+            "string": {
+              "title": "字符串",
+              "$ref": "#/$defs/color",
+              "default": "#9edba7"
+            },
+            "call": {
+              "title": "函数",
+              "$ref": "#/$defs/color",
+              "default": "#84c5ff"
+            },
+            "number": {
+              "title": "数字",
+              "$ref": "#/$defs/color",
+              "default": "#ffb478"
+            },
+            "comment": {
+              "title": "注释",
+              "$ref": "#/$defs/color",
+              "default": "#97a4b6"
+            },
+            "variable": {
+              "title": "变量",
+              "$ref": "#/$defs/color",
+              "default": "#f4d889"
+            },
+            "type": {
+              "title": "类型",
+              "$ref": "#/$defs/color",
+              "default": "#c6a4ff"
+            },
+            "property": {
+              "title": "属性",
+              "$ref": "#/$defs/color",
+              "default": "#7cdbd8"
+            },
+            "regexp": {
+              "title": "正则表达式",
+              "$ref": "#/$defs/color",
+              "default": "#ff958c"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "math": {
+          "title": "数学公式",
+          "type": "object",
+          "properties": {
+            "math-color": {
+              "title": "公式文字",
+              "$ref": "#/$defs/color",
+              "default": "{text.heading}"
+            },
+            "math-inline": {
+              "title": "行内字号",
+              "$ref": "#/$defs/size",
+              "default": 21
+            },
+            "math-display": {
+              "title": "独立字号",
+              "$ref": "#/$defs/size",
+              "default": 24
+            },
+            "math-weight": {
+              "title": "字重",
+              "$ref": "#/$defs/weight",
+              "default": 500
+            },
+            "math-stroke": {
+              "title": "字形描边",
+              "$ref": "#/$defs/stroke",
+              "default": 0.017
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "diagram": {
+          "title": "Mermaid 图表",
+          "type": "object",
+          "properties": {
+            "diagram-ink": {
+              "title": "图表文字",
+              "$ref": "#/$defs/color",
+              "default": "{text.heading}"
+            },
+            "diagram-edge": {
+              "title": "连线",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#61748c",
+                "dark": "#a3b4c9"
+              }
+            },
+            "diagram-surface": {
+              "title": "图表底色",
+              "$ref": "#/$defs/color",
+              "default": "{table.table}"
+            },
+            "diagram-radius": {
+              "title": "节点圆角",
+              "$ref": "#/$defs/radius",
+              "default": 8
+            },
+            "diagram-blue": {
+              "title": "说明色系 · 图例",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#86b8f4",
+                "dark": "#3a6595"
+              }
+            },
+            "diagram-blue-wash": {
+              "title": "说明色系 · 节点",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{diagram.diagram-blue}",
+                "percent": 18,
+                "with": "{alerts.note-bg}"
+              }
+            },
+            "diagram-blue-line": {
+              "title": "说明色系 · 描边",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{alerts.note-icon}",
+                "percent": 78,
+                "with": "{diagram.diagram-blue}"
+              }
+            },
+            "diagram-mint": {
+              "title": "提示色系 · 图例",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#7dcfb8",
+                "dark": "#266b5d"
+              }
+            },
+            "diagram-mint-wash": {
+              "title": "提示色系 · 节点",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{diagram.diagram-mint}",
+                "percent": 18,
+                "with": "{alerts.tip-bg}"
+              }
+            },
+            "diagram-mint-line": {
+              "title": "提示色系 · 描边",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{alerts.tip-icon}",
+                "percent": 78,
+                "with": "{diagram.diagram-mint}"
+              }
+            },
+            "diagram-lilac": {
+              "title": "重点色系 · 图例",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#bba4ee",
+                "dark": "#684d92"
+              }
+            },
+            "diagram-lilac-wash": {
+              "title": "重点色系 · 节点",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{diagram.diagram-lilac}",
+                "percent": 18,
+                "with": "{alerts.important-bg}"
+              }
+            },
+            "diagram-lilac-line": {
+              "title": "重点色系 · 描边",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{alerts.important-icon}",
+                "percent": 78,
+                "with": "{diagram.diagram-lilac}"
+              }
+            },
+            "diagram-gold": {
+              "title": "警告色系 · 图例",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#f5cb7c",
+                "dark": "#815922"
+              }
+            },
+            "diagram-gold-wash": {
+              "title": "警告色系 · 节点",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{diagram.diagram-gold}",
+                "percent": 18,
+                "with": "{alerts.warning-bg}"
+              }
+            },
+            "diagram-gold-line": {
+              "title": "警告色系 · 描边",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{alerts.warning-icon}",
+                "percent": 78,
+                "with": "{diagram.diagram-gold}"
+              }
+            },
+            "diagram-coral": {
+              "title": "风险色系 · 图例",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#f7a8a0",
+                "dark": "#894747"
+              }
+            },
+            "diagram-coral-wash": {
+              "title": "风险色系 · 节点",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{diagram.diagram-coral}",
+                "percent": 18,
+                "with": "{alerts.caution-bg}"
+              }
+            },
+            "diagram-coral-line": {
+              "title": "风险色系 · 描边",
+              "$ref": "#/$defs/color",
+              "default": {
+                "mix": "{alerts.caution-icon}",
+                "percent": 78,
+                "with": "{diagram.diagram-coral}"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "zh",
+    "en",
+    "description",
+    "palette"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\{[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\}$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mix": {
+              "type": "string",
+              "pattern": "^\\{[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\}$"
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "darkPercent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "with": {
+              "type": "string",
+              "pattern": "^\\{[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\}$"
+            }
+          },
+          "required": [
+            "mix",
+            "percent"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "font": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9一-鿿][a-zA-Z0-9一-鿿 ._-]{0,63}$"
+      }
+    },
+    "weight": {
+      "enum": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ]
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 80
+    },
+    "gutter": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 160
+    },
+    "inset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 96
+    },
+    "inlineInset": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 20
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 48,
+      "maximum": 240
+    },
+    "radius": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 36
+    },
+    "leading": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "padding": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 96
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "percent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tracking": {
+      "type": "number",
+      "minimum": -0.04,
+      "maximum": 0.25
+    },
+    "stroke": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.08
+    },
+    "underline": {
+      "enum": [
+        "wavy",
+        "solid",
+        "dotted",
+        "dashed",
+        "double"
+      ]
+    },
+    "shadow": {
+      "type": "object",
+      "properties": {
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "blur": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "light": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dark": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "y",
+        "blur",
+        "light",
+        "dark"
+      ],
+      "additionalProperties": false
+    },
+    "swatch": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "\\S"
+        },
+        "light": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        }
+      },
+      "required": [
+        "name",
+        "light",
+        "dark"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

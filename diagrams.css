@@ -1,0 +1,111 @@
+/* Only rendered math inside Markdown file previews. KaTeX positions symbols in em. */
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  .katex {
+    color: var(--cr-math-color) !important;
+    font-size: var(--cr-math-inline) !important;
+    font-weight: var(--cr-math-weight) !important;
+  }
+  .katex-display > .katex {
+    font-size: var(--cr-math-display) !important;
+  }
+  .katex .katex-html {
+    -webkit-text-stroke: var(--cr-math-stroke) currentColor;
+  }
+}
+
+/* Match Mermaid SVGs only. Do not recolor arbitrary illustrations or toolbar icons. */
+@scope (:is(.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) :is(svg[id^="chatgpt-mermaid-"], .mermaid svg[aria-roledescription])) {
+  :scope {
+    --node-bg: var(--cr-diagram-blue-wash);
+    --node-line: var(--cr-diagram-blue-line);
+    color: var(--cr-diagram-ink);
+  }
+  :is(text,tspan):not([style*="fill:"]) { fill: var(--cr-diagram-ink) !important; }
+  .nodeLabel, .edgeLabel { color: var(--cr-diagram-ink) !important; }
+  .edgePaths path, .flowchart-link, .transition, .relation, .actor-line, .messageLine0, .messageLine1 {
+    stroke: var(--cr-diagram-edge) !important;
+  }
+  marker :is(path,polygon):not([fill="none"]), #arrowhead path {
+    fill: var(--cr-diagram-edge) !important;
+    stroke: var(--cr-diagram-edge) !important;
+  }
+  .edgeLabel .background, .edgeLabel rect, .labelBkg { fill: var(--cr-diagram-surface) !important; }
+  .cluster rect { fill: var(--cr-diagram-surface) !important; stroke: var(--cr-border) !important; }
+  /* Shape carries meaning in a flowchart. Endpoints, decisions, stores and actions. */
+  :scope[aria-roledescription^="flowchart"] .node:has(> g.outer-path) {
+    --node-bg: var(--cr-diagram-mint-wash); --node-line: var(--cr-diagram-mint-line);
+  }
+  :scope[aria-roledescription^="flowchart"] .node:has(> path.outer-path) {
+    --node-bg: var(--cr-diagram-lilac-wash); --node-line: var(--cr-diagram-lilac-line);
+  }
+  :scope[aria-roledescription^="flowchart"] .node:is(.mermaid-decision,:has(> polygon.label-container)) {
+    --node-bg: var(--cr-diagram-gold-wash); --node-line: var(--cr-diagram-gold-line);
+  }
+  .node > :is(rect,path,polygon,ellipse,circle).label-container:not([style*="fill:"]),
+  .node > g.label-container > path:not([fill="none"]):not([style*="fill:"]),
+  rect.actor, rect.task:not(.done):not(.crit) {
+    fill:var(--node-bg) !important;
+    stroke:var(--node-line) !important;
+  }
+  .node > g.label-container > path[fill="none"] {
+    fill:none !important;
+    stroke:var(--node-line) !important;
+  }
+  .node .divider path { stroke:var(--node-line) !important; }
+  .node rect.label-container, rect.actor { rx: var(--cr-diagram-radius); ry: var(--cr-diagram-radius); }
+  .node .state-start { fill:var(--cr-diagram-mint-line) !important; }
+  .node .state-end { fill:var(--cr-diagram-coral-line) !important; }
+  .loopLine { stroke:var(--cr-diagram-lilac-line) !important; }
+  .labelBox { fill:var(--cr-diagram-lilac-wash) !important; stroke:var(--cr-diagram-lilac-line) !important; }
+  .note { fill:var(--cr-diagram-gold-wash) !important; stroke:var(--cr-diagram-gold-line) !important; }
+  .grid .tick line { stroke:var(--cr-rule) !important; }
+  .section { fill:var(--cr-diagram-surface) !important; }
+  line.today { stroke:var(--cr-diagram-coral-line) !important; }
+  .pieOuterCircle { stroke:var(--cr-diagram-surface) !important; }
+  .pieCircle { stroke:var(--cr-diagram-surface) !important; stroke-width:2px !important; opacity:1 !important; }
+  .legend rect { stroke:none !important; }
+  .slice { font-weight:600; }
+  :is(.pieCircle:nth-child(5n+1 of .pieCircle), .legend:nth-child(5n+1 of .legend) rect) {
+    fill:var(--cr-diagram-blue) !important;
+  }
+  :is(.pieCircle:nth-child(5n+2 of .pieCircle), .legend:nth-child(5n+2 of .legend) rect) {
+    fill:var(--cr-diagram-mint) !important;
+  }
+  :scope > g:nth-child(5n+2 of g:has(rect.actor-top)) rect.actor-top,
+  :scope > g:nth-child(5n+2 of g:has(rect.actor-bottom)) rect.actor-bottom,
+  :is(rect.actor-top:nth-child(5n+2 of rect.actor-top),rect.actor-bottom:nth-child(5n+2 of rect.actor-bottom),
+      rect.task:nth-child(5n+2 of rect.task),.node.statediagram-state:nth-child(5n+2 of .statediagram-state)),
+  :scope[aria-roledescription^="class"] .node:nth-child(5n+2 of .node) {
+    --node-bg:var(--cr-diagram-mint-wash); --node-line:var(--cr-diagram-mint-line);
+  }
+  :is(.pieCircle:nth-child(5n+3 of .pieCircle), .legend:nth-child(5n+3 of .legend) rect) {
+    fill:var(--cr-diagram-gold) !important;
+  }
+  :scope > g:nth-child(5n+3 of g:has(rect.actor-top)) rect.actor-top,
+  :scope > g:nth-child(5n+3 of g:has(rect.actor-bottom)) rect.actor-bottom,
+  :is(rect.actor-top:nth-child(5n+3 of rect.actor-top),rect.actor-bottom:nth-child(5n+3 of rect.actor-bottom),
+      rect.task:nth-child(5n+3 of rect.task),.node.statediagram-state:nth-child(5n+3 of .statediagram-state)),
+  :scope[aria-roledescription^="class"] .node:nth-child(5n+3 of .node) {
+    --node-bg:var(--cr-diagram-gold-wash); --node-line:var(--cr-diagram-gold-line);
+  }
+  :is(.pieCircle:nth-child(5n+4 of .pieCircle), .legend:nth-child(5n+4 of .legend) rect) {
+    fill:var(--cr-diagram-lilac) !important;
+  }
+  :scope > g:nth-child(5n+4 of g:has(rect.actor-top)) rect.actor-top,
+  :scope > g:nth-child(5n+4 of g:has(rect.actor-bottom)) rect.actor-bottom,
+  :is(rect.actor-top:nth-child(5n+4 of rect.actor-top),rect.actor-bottom:nth-child(5n+4 of rect.actor-bottom),
+      rect.task:nth-child(5n+4 of rect.task),.node.statediagram-state:nth-child(5n+4 of .statediagram-state)),
+  :scope[aria-roledescription^="class"] .node:nth-child(5n+4 of .node) {
+    --node-bg:var(--cr-diagram-lilac-wash); --node-line:var(--cr-diagram-lilac-line);
+  }
+  :is(.pieCircle:nth-child(5n+5 of .pieCircle), .legend:nth-child(5n+5 of .legend) rect) {
+    fill:var(--cr-diagram-coral) !important;
+  }
+  :scope > g:nth-child(5n+5 of g:has(rect.actor-top)) rect.actor-top,
+  :scope > g:nth-child(5n+5 of g:has(rect.actor-bottom)) rect.actor-bottom,
+  :is(rect.actor-top:nth-child(5n+5 of rect.actor-top),rect.actor-bottom:nth-child(5n+5 of rect.actor-bottom),
+      rect.task:nth-child(5n+5 of rect.task),.node.statediagram-state:nth-child(5n+5 of .statediagram-state)),
+  :scope[aria-roledescription^="class"] .node:nth-child(5n+5 of .node) {
+    --node-bg:var(--cr-diagram-coral-wash); --node-line:var(--cr-diagram-coral-line);
+  }
+}

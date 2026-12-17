@@ -1,0 +1,296 @@
+/* Paint the full reading surface behind the transparent text and selection layers. */
+.relative.rounded-lg.overflow-auto.h-full.bg-surface:has(> .px-4.py-3 .text-size-chat),
+[data-editor-search-surface] .cm-editor:has(> .cm-scroller > .cm-content[data-language="markdown"]) {
+  background-color: var(--cr-paper) !important;
+}
+
+/* The editor already reserves a right margin for the file actions. */
+[data-editor-search-surface] .cm-scroller:has(> .cm-content[data-language="markdown"]) {
+  --reader-inset: max(30px, var(--cr-page-padding));
+  padding-left: var(--reader-inset) !important;
+  padding-right: max(0px, calc(var(--reader-inset) - var(--file-action-gutter, 0px))) !important;
+}
+
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3) {
+  :scope:has(.text-size-chat) { padding-inline: 0 !important; }
+  .text-size-chat {
+    --reader-version: 1;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 18px max(30px, var(--cr-page-padding)) 60px;
+    font-family: var(--cr-body-font);
+    font-size: var(--cr-body-size) !important;
+    font-weight: var(--cr-body-weight) !important;
+    line-height: var(--cr-leading) !important;
+    overflow-wrap: anywhere;
+  }
+  .text-size-chat :is(p,li) { font-size: inherit !important; font-weight: inherit; line-height: var(--cr-leading) !important; }
+  .text-size-chat p { margin-block: .9em; }
+  .text-size-chat > p:has(+ p) { margin-block-end: 0 !important; }
+  .text-size-chat > p + p { margin-block-start: var(--cr-paragraph-gap) !important; }
+  .text-size-chat :is(h1,h2,h3,h4,h5,h6) {
+    color: var(--cr-heading) !important;
+  }
+  .text-size-chat h2 { border-bottom: 1px solid var(--cr-rule); }
+  .text-size-chat :is(pre,code) { font-size: .9em; line-height: 1.6; }
+  .text-size-chat pre code { font-size: inherit; }
+  .text-size-chat table { table-layout: auto !important; width: 100%; background: var(--cr-table); }
+  .text-size-chat :is(th,td) { padding: .55em .8em; border-color: var(--cr-border); }
+  .text-size-chat th { background: var(--cr-table-head); color: var(--cr-table-title); font-weight: var(--cr-strong-weight); }
+  .text-size-chat tbody tr:nth-child(even) { background: var(--cr-stripe); }
+  .text-size-chat tbody tr:hover { background: var(--cr-row-hover); }
+}
+
+/* CodeMirror 文件预览。保留编辑器的行定位和滚动布局。 */
+@scope ([data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  :scope {
+    font-family: var(--cr-body-font) !important;
+    font-size: var(--cr-body-size) !important;
+    line-height: var(--cr-leading) !important;
+  }
+  .file-editor-heading, .file-editor-heading * {
+    color: var(--cr-heading) !important;
+  }
+}
+
+@scope ([data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  .cm-line.cm-markdown-code-line {
+    background: var(--cr-code-bg) !important;
+    color: var(--cr-code-fg) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 1px var(--cr-code-inset) !important;
+    font: var(--cr-code-size)/var(--cr-code-leading) var(--cr-code-font) !important;
+    box-shadow: 0 1px var(--cr-code-bg) !important;
+  }
+  .cm-markdown-code-line span { color: inherit !important; font: inherit !important; background: transparent !important; }
+  .cm-line.cm-markdown-code-line-first {
+    position: relative;
+    background: var(--cr-code-bar) !important;
+    border-radius: var(--cr-code-radius) var(--cr-code-radius) 0 0 !important;
+    padding-block: 7px !important;
+    box-shadow: 0 1px var(--cr-code-rule) !important;
+  }
+  .cm-markdown-code-line-first::before {
+    content: "" !important; position: absolute; top: 50%; left: 15px;
+    transform: translateY(-50%); width: 11px; height: 11px;
+    border-radius: 50%; background: var(--cr-red); box-shadow: 19px 0 var(--cr-yellow),38px 0 var(--cr-green);
+    pointer-events: none;
+  }
+  .cm-markdown-code-line-first::after {
+    content: attr(data-language) !important; color: var(--cr-code-lang) !important;
+    font: 500 11px/16px Menlo,monospace !important;
+    position:absolute; top: 50% !important; transform: translateY(-50%);
+    right:16px !important; text-transform:uppercase; letter-spacing:.08em; pointer-events:none;
+  }
+  .cm-markdown-code-line-first + .cm-markdown-code-line { padding-top: 10px !important; }
+  .cm-line.cm-markdown-code-line-last {
+    border-radius: 0 0 var(--cr-code-radius) var(--cr-code-radius) !important;
+    font-size: 7px !important; line-height: 10px !important; box-shadow:none !important;
+  }
+  .cm-markdown-table {
+    --rule: var(--cr-border);
+    border: 1px solid var(--rule) !important; border-radius: var(--cr-table-radius) !important;
+    display: var(--reader-layout, block) !important;
+    grid-template-columns: repeat(var(--reader-columns, 1), minmax(var(--cr-table-column-min), auto));
+    max-width: 100%;
+    overflow-x: auto !important;
+    background: var(--cr-table);
+  }
+  .cm-markdown-table .cm-markdown-table-row {
+    display: var(--reader-layout, flex) !important;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    white-space: normal !important;
+    border: none !important;
+    background: transparent !important;
+  }
+  /* Markdown delimiters are extra DOM nodes, not data columns. */
+  .cm-markdown-table-row > :is(.cm-widgetBuffer,span[contenteditable="false"]:empty),
+  .cm-markdown-table .cm-markdown-table-separator { display: none !important; }
+  .cm-markdown-table .cm-markdown-table-row:nth-child(even):not(.cm-markdown-table-separator) {
+    background: var(--cr-stripe) !important;
+  }
+  .cm-markdown-table .cm-markdown-table-cell {
+    min-width: 0 !important;
+    white-space: pre-line !important;
+    overflow: visible !important;
+    font-size: var(--cr-table-size); line-height: var(--cr-table-leading); padding: var(--cr-table-padding) !important;
+    border: 0 !important; border-top: 1px solid var(--rule) !important;
+    overflow-wrap:anywhere;
+  }
+  .cm-markdown-table-cell ~ .cm-markdown-table-cell { border-left:1px solid var(--rule) !important; }
+  .cm-markdown-table .cm-markdown-table-header .cm-markdown-table-cell {
+    border-top:none !important; background:var(--cr-table-head) !important;
+    color:var(--cr-table-title) !important; font-weight:var(--cr-strong-weight) !important;
+  }
+  .cm-markdown-table-row:not(.cm-markdown-table-header):hover .cm-markdown-table-cell {
+    background: var(--cr-row-hover);
+  }
+}
+/* CodeMirror virtualizes and redraws link spans. Keep their colors on text ranges. */
+::highlight(reader-link) { color:var(--cr-link) }
+::highlight(reader-local) { color:var(--cr-local) }
+::highlight(reader-anchor) { color:var(--cr-anchor) }
+::highlight(reader-mail) { color:var(--cr-mail) }
+.cm-content span:hover::highlight(reader-link),
+.cm-content span:hover::highlight(reader-local),
+.cm-content span:hover::highlight(reader-anchor),
+.cm-content span:hover::highlight(reader-mail) { color:var(--cr-hover) }
+::highlight(reader-key) { color:var(--cr-key) }
+::highlight(reader-string) { color:var(--cr-string) }
+::highlight(reader-call) { color:var(--cr-call) }
+::highlight(reader-number) { color:var(--cr-number) }
+::highlight(reader-comment) { color:var(--cr-comment) }
+::highlight(reader-var) { color:var(--cr-variable) }
+::highlight(reader-type) { color:var(--cr-type) }
+::highlight(reader-property) { color:var(--cr-property) }
+::highlight(reader-regexp) { color:var(--cr-regexp) }
+
+/* 标题间距放在整行上，长标题换行时只留一组上下间距。 */
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  h1, .cm-line:has(.file-editor-heading-1) { --reader-size: var(--cr-h1); --reader-pad: var(--cr-pad1); --reader-mark: var(--cr-mark1); }
+  h2, .cm-line:has(.file-editor-heading-2) { --reader-size: var(--cr-h2); --reader-pad: var(--cr-pad2); --reader-mark: var(--cr-mark2); }
+  h3, .cm-line:has(.file-editor-heading-3) { --reader-size: var(--cr-h3); --reader-pad: var(--cr-pad3); --reader-mark: var(--cr-mark3); }
+  h4, .cm-line:has(.file-editor-heading-4) { --reader-size: var(--cr-h4); --reader-pad: var(--cr-pad4); --reader-mark: var(--cr-mark4); }
+  h5, .cm-line:has(.file-editor-heading-5) { --reader-size: var(--cr-h5); --reader-pad: var(--cr-pad5); --reader-mark: var(--cr-mark5); }
+  h6, .cm-line:has(.file-editor-heading-6) { --reader-size: var(--cr-h6); --reader-pad: var(--cr-pad6); --reader-mark: var(--cr-mark6); }
+
+  :is(h1,h2,h3,h4,h5,h6), .cm-line:has(.file-editor-heading) {
+    margin-block: 0 !important;
+    padding-block: var(--reader-pad) !important;
+    font-family: var(--cr-heading-font) !important;
+    letter-spacing: var(--cr-heading-tracking);
+    font-size: var(--reader-size) !important;
+    font-weight: var(--cr-heading-weight) !important;
+    line-height: var(--cr-heading-leading) !important;
+  }
+  :is(h1,h2,h3,h4,h5,h6) { width: fit-content; max-width: 100%; }
+  :is(h1,h2,h3,h4,h5,h6), .cm-line .file-editor-heading {
+    background-image: linear-gradient(179deg, transparent 4%, var(--cr-heading-mark) 12% 82%, transparent 96%);
+    background-repeat: no-repeat;
+    background-position: left bottom .13em;
+    background-size: var(--reader-mark) .38em;
+  }
+  .cm-line .file-editor-heading, .cm-line .file-editor-heading * {
+    font-family: var(--cr-heading-font) !important;
+    letter-spacing: var(--cr-heading-tracking);
+    font-size: var(--reader-size) !important;
+    font-weight: var(--cr-heading-weight) !important;
+    line-height: var(--cr-heading-leading) !important;
+  }
+}
+
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  :scope { color: var(--cr-body) !important; }
+  :is(ol,ul) li, .cm-line:has(> .cm-markdown-list-marker) {
+    color: var(--cr-list) !important;
+    font-weight: var(--cr-list-weight) !important;
+  }
+  :where(blockquote,.cm-line.cm-markdown-blockquote,.markdown-alert) {
+    background: var(--rq-fill,var(--cr-quote-bg)) !important;
+    color: var(--cr-quote) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding-inline: var(--rq-indent,var(--cr-quote-pad-x)) var(--cr-quote-pad-x) !important;
+    padding-block: 0 !important;
+    position: relative;
+  }
+  /* Consecutive CodeMirror lines form one rounded surface. */
+  blockquote, .markdown-alert, .cm-markdown-blockquote:not(.cm-markdown-blockquote + .cm-markdown-blockquote) {
+    border-start-start-radius: var(--cr-quote-radius);
+    border-start-end-radius: var(--cr-quote-radius);
+    padding-block-start: var(--cr-quote-pad-y) !important;
+  }
+  blockquote, .markdown-alert, .cm-markdown-blockquote:not(:has(+ .cm-markdown-blockquote)) {
+    border-end-start-radius: var(--cr-quote-radius);
+    border-end-end-radius: var(--cr-quote-radius);
+    padding-block-end: var(--cr-quote-pad-y) !important;
+  }
+  :is(blockquote,.markdown-alert) > :first-child { margin-block-start: 0; }
+  :is(blockquote,.markdown-alert) > :last-child { margin-block-end: 0; }
+  :where(.cm-markdown-blockquote) span {color:var(--cr-quote) !important}
+  .cm-markdown-blockquote::before, .markdown-alert::before {
+    content: var(--rq-content,none);
+    position: absolute;
+    inset-inline-start: var(--cr-quote-pad-x);
+    top: var(--rq-top,calc(.5lh - 11px));
+    width: 22px;
+    height: 22px;
+    background-color: var(--rq-ink);
+    mask: var(--rq-image) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .markdown-alert {
+    --rq-top: calc(var(--cr-quote-pad-y) + .5lh - 11px);
+    --rq-indent: calc(var(--cr-quote-pad-x) + 34px);
+    --rq-content: "";
+  }
+  .markdown-alert > .markdown-alert-title { display: none; }
+  .markdown-alert > .markdown-alert-title + * { margin-block-start: 0; }
+  :is(hr,.cm-markdown-horizontal-rule) { border-color:var(--cr-rule) !important; }
+  .cm-markdown-list-marker, li::marker { color:var(--cr-marker) !important; }
+  :is(code, [data-reader-kind="inline"], .reader-inline):not(pre *, .cm-markdown-code-line *, .cm-markdown-code-line) {
+    color: var(--cr-inline) !important;
+    font-weight: var(--cr-inline-weight) !important;
+    box-shadow: var(--cr-inline-shadow) !important;
+    background-color: var(--cr-inline-bg) !important;
+    padding-inline: max(4px, var(--cr-inline-padding)) !important;
+    padding-block: 1px;
+    border-radius: var(--cr-inline-radius);
+    box-decoration-break: clone;
+  }
+  :is(a[href],[data-reader-kind="local"]) { --reader-link:var(--cr-local); }
+  :is(a[href^="http"],a[href^="//"],[data-reader-kind="link"]) { --reader-link:var(--cr-link); }
+  :is(a[href^="#"],[data-reader-kind="anchor"]) { --reader-link:var(--cr-anchor); }
+  :is(a[href^="mailto:"],[data-reader-kind="mail"]) { --reader-link:var(--cr-mail); }
+  :is(a[href],[data-reader-kind="link"],[data-reader-kind="local"],[data-reader-kind="mail"],[data-reader-kind="anchor"]) {
+    color:var(--reader-link) !important;
+    text-decoration-line:underline !important;
+    text-decoration-thickness:1px;
+    text-underline-offset:.2em;
+    text-decoration-color:color-mix(in srgb,currentColor 35%,transparent) !important;
+    &:is(:hover,:focus-visible) { color:var(--cr-hover) !important; text-decoration-color:currentColor !important; }
+  }
+}
+
+/* Keep the body weight stable even when a virtualized viewport contains only prose. */
+@scope ([data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  :scope { font-weight:var(--cr-body-weight) !important; }
+}
+
+/* The reader maps .reader-* selectors to CodeMirror's current token classes. */
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat, [data-editor-search-surface] .cm-content[data-language="markdown"]) {
+  :is(strong, b, [data-reader-kind="strong"], .reader-strong):not(:where(:is(h1,h2,h3,h4,h5,h6,pre,del,s,.file-editor-heading,.cm-markdown-code-line) *)) {
+    color: var(--cr-strong) !important;
+    font-weight: var(--cr-strong-weight) !important;
+    background-image: linear-gradient(to bottom, transparent 30%, var(--cr-strong-mark) 34%, var(--cr-strong-mark) 90%, transparent 95%) !important;
+    border-radius: .15em;
+    box-decoration-break: clone;
+    text-decoration: underline var(--cr-strong-style) var(--cr-strong-wave) 1px !important;
+    text-underline-offset: .18em;
+    text-decoration-skip-ink: none;
+  }
+  :is(del, s, [data-reader-kind="strike"], .reader-strike):not(:where(pre *, .cm-markdown-code-line *)) {
+    color: var(--cr-strike) !important;
+    font-weight: var(--cr-body-weight) !important;
+    background-image: none !important;
+    text-decoration: line-through solid currentColor 1px !important;
+  }
+}
+
+/* Masks inherit the icon color of each theme. */
+:root {
+  --rq-note-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%2011v5m0-9v.2%22/%3E%3C/svg%3E");
+  --rq-tip-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2017c0-4-4-4-4-9a7%207%200%200%201%2014%200c0%205-4%205-4%209Zm1%203h4m-3%202h2M9%208q.5-2.5%203-3%22/%3E%3C/svg%3E");
+  --rq-important-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h12a1%201%200%200%201%201%201v17l-7-4-7%204V4a1%201%200%200%201%201-1Z%22/%3E%3Cpath%20d%3D%22M12%207v6m-3-3h6%22/%3E%3C/svg%3E");
+  --rq-warning-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.5%204a1.75%201.75%200%200%201%203%200l8%2014a1.7%201.7%200%200%201-1.5%202.5H4A1.7%201.7%200%200%201%202.5%2018Z%20M12%209v5m0%203v.1%22/%3E%3C/svg%3E");
+  --rq-caution-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202h8l6%206v8l-6%206H8l-6-6V8Z%20M12%207v6m0%204v.1%22/%3E%3C/svg%3E");
+}
+@scope (.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat) {
+  .markdown-alert-note { --rq-fill:var(--cr-note-bg); --rq-ink:var(--cr-note-icon); --rq-image:var(--rq-note-mask); }
+  .markdown-alert-tip { --rq-fill:var(--cr-tip-bg); --rq-ink:var(--cr-tip-icon); --rq-image:var(--rq-tip-mask); }
+  .markdown-alert-important { --rq-fill:var(--cr-important-bg); --rq-ink:var(--cr-important-icon); --rq-image:var(--rq-important-mask); }
+  .markdown-alert-warning { --rq-fill:var(--cr-warning-bg); --rq-ink:var(--cr-warning-icon); --rq-image:var(--rq-warning-mask); }
+  .markdown-alert-caution { --rq-fill:var(--cr-caution-bg); --rq-ink:var(--cr-caution-icon); --rq-image:var(--rq-caution-mask); }
+}

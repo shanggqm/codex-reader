@@ -1,0 +1,84 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "id": "misty-jiangnan",
+  "zh": "烟雨江南",
+  "en": "Misty Jiangnan",
+  "description": "暖纸衬松烟，青瓷染标题。正文排作宋体，朱砂只点在圈画和批注处。",
+  "palette": {
+    "paper":    { "name": "素笺", "light": "#f8f5eb", "dark": "#191f1e" },
+    "ink":      { "name": "松烟", "light": "#393830", "dark": "#e0dccb" },
+    "title":    { "name": "黛青", "light": "#203e3b", "dark": "#e9eddb" },
+    "muted":    { "name": "远山", "light": "#706e60", "dark": "#b0b4a4" },
+    "accent":   { "name": "青瓷", "light": "#25695f", "dark": "#89cdba" },
+    "rule":     { "name": "竹纸", "light": "#ddd6c3", "dark": "#404a42" },
+    "seal":     { "name": "朱砂", "light": "#a43b2b", "dark": "#f49c82" },
+    "ochre":    { "name": "赭石", "light": "#815325", "dark": "#e1b47a" }
+  },
+  "tokens": {
+    "text": {
+      "list": { "light": "#343b31", "dark": "#dedfca" },
+      "marker": "{palette.ochre}"
+    },
+    "typography": {
+      "body-font": ["Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "serif"],
+      "body-size": 17, "leading": 1.92, "page-padding": 44
+    },
+    "headings": {
+      "heading-font": ["Kaiti SC", "STKaiti", "Songti SC", "STSong", "serif"],
+      "heading-tracking": 0.06,
+      "heading-mark": { "mix": "{palette.accent}", "percent": 17, "darkPercent": 26 }
+    },
+    "links": { "hover": "{palette.seal}", "anchor": "{palette.ochre}" },
+    "emphasis": {
+      "strong": "{palette.seal}",
+      "strong-mark": { "mix": "{palette.seal}", "percent": 10, "darkPercent": 13 },
+      "strong-wave": { "mix": "{palette.seal}", "percent": 68 },
+      "strong-style": "dotted"
+    },
+    "quote": {
+      "quote": { "light": "#3b4942", "dark": "#d9e1d0" },
+      "quote-bg": { "light": "#ececde", "dark": "#282e29" },
+      "quote-radius": 6
+    },
+    "alerts": {
+      "note-bg": { "light": "#e6eeec", "dark": "#233437" },
+      "note-icon": { "light": "#456975", "dark": "#97c6d4" },
+      "tip-bg": { "light": "#e6eddf", "dark": "#21342e" },
+      "tip-icon": "{palette.accent}",
+      "important-bg": { "light": "#eee7eb", "dark": "#342c35" },
+      "important-icon": { "light": "#79576d", "dark": "#d5b3c9" },
+      "warning-bg": { "light": "#f5ead0", "dark": "#3a3021" },
+      "warning-icon": "{palette.ochre}",
+      "caution-bg": { "light": "#f5e4da", "dark": "#3b2925" },
+      "caution-icon": "{palette.seal}"
+    },
+    "inline": {
+      "inline-radius": 3, "inline-bg": { "light": "#eee9da", "dark": "#28302c" },
+      "inline-shadow": { "y": 1, "blur": 2, "light": 8, "dark": 20 }
+    },
+    "table": {
+      "table": { "light": "#fbf9f1", "dark": "#1d2422" },
+      "stripe": { "light": "#f4f0e4", "dark": "#232c28" },
+      "table-head": { "light": "#e2e9df", "dark": "#2b3a34" },
+      "row-hover": { "light": "#ece9d9", "dark": "#353e34" },
+      "table-size": 15, "table-radius": 5
+    },
+    "code": {
+      "code-bg": "#192523", "code-fg": "#e5e4d2", "code-bar": "#243330",
+      "code-rule": "#3c4b44", "code-lang": "#b6c1b1", "code-radius": 7
+    },
+    "syntax": {
+      "key": "#f69a85", "string": "#b6d796", "call": "#9ccfe0", "number": "#edba7b",
+      "comment": "#9eafa3", "variable": "#e6d399", "type": "#ceb4db", "property": "#87d5bd", "regexp": "#efa8b6"
+    },
+    "diagram": {
+      "diagram-edge": "{text.secondary}", "diagram-radius": 5,
+      "diagram-blue": { "light": "#91b2c0", "dark": "#406272" },
+      "diagram-mint": { "light": "#8fbbaa", "dark": "#356354" },
+      "diagram-gold": { "light": "#ddb774", "dark": "#7d5b32" },
+      "diagram-lilac": { "light": "#c1a5b8", "dark": "#70546c" },
+      "diagram-coral": { "light": "#d98e78", "dark": "#8b4c42" }
+    }
+  }
+}

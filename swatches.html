@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题色谱 · Codex Reader</title>
+<style>
+*{box-sizing:border-box}
+:root{--cr-paper:#f8f5eb;--cr-heading:#203e3b;--cr-body:#393830;--cr-link:#25695f;--cr-rule:#ddd6c3;--cr-secondary:#706e60;--seal:#a43b2b;--mono:ui-monospace,'SF Mono',Menlo,monospace}
+body{margin:0;background:var(--cr-paper);color:var(--cr-body);font:14px/1.55 "PingFang SC",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:none;cursor:pointer;border:0}input{cursor:text}button{padding:0}button:hover{color:var(--cr-link)}
+:focus-visible{outline:2px solid var(--cr-link);outline-offset:3px}
+main{max-width:1220px;margin:auto;padding:0 clamp(20px,5vw,66px) 68px}
+header,nav,.brand,.switch,.heading,.palette,.controls,.label,.codebar,.search,.section-title,footer{display:flex;align-items:center}
+header,footer,.label,.heading,.codebar,.section-title{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--cr-rule);gap:20px}
+.brand{gap:12px;color:var(--cr-heading);font-weight:600;letter-spacing:.09em;font-size:16px}
+.brand svg{width:27px;height:27px;stroke:var(--cr-link);fill:none;stroke-width:1.55;stroke-linejoin:round}
+.brand small{border-left:1px solid var(--cr-rule);padding-left:14px;font:12px var(--mono);letter-spacing:.04em;color:var(--cr-secondary)}
+nav,.controls{gap:18px}nav{min-width:0}.switch{overflow-x:auto}.switch button{white-space:nowrap}
+.switch{border:1px solid var(--cr-rule);border-radius:8px;padding:3px;gap:3px}
+.switch button{min-height:30px;padding:3px 14px;line-height:1.5;font-size:13px;border-radius:5px}
+.switch button[aria-pressed="true"]{background:var(--cr-heading);color:var(--cr-paper)}
+#mode{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:13px}
+#mode svg{width:17px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round}
+.hero{position:relative;isolation:isolate;padding:46px 0 44px}
+.hero>svg{position:absolute;width:57%;height:100%;right:0;bottom:0;z-index:-1;overflow:visible;color:var(--cr-link)}
+.english{font:italic 22px/1.4 Georgia,serif;letter-spacing:.01em;color:var(--cr-link)}
+.title{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+h1,h2,p,h3{margin:0}
+h1{font:600 clamp(44px,5.15vw,65px)/1.25 var(--cr-heading-font);letter-spacing:.11em;color:var(--cr-heading)}
+.seal{writing-mode:vertical-rl;padding:5px 3px 4px;background:var(--seal);border-radius:4px;box-shadow:inset 0 0 0 1px var(--seal),inset 0 0 0 2px var(--cr-paper);font:600 13px/1.1 'Songti SC',serif;letter-spacing:.18em;color:var(--cr-paper);transform:rotate(3deg)}
+#desc{font:16px/1.8 var(--cr-body-font);max-width:54%;text-wrap:pretty}
+h2{font-size:16px;color:var(--cr-heading);letter-spacing:.1em}
+.section-title{gap:14px;justify-content:flex-start}
+.idx{font:italic 18px/1 Georgia,serif;color:var(--seal)}
+.hint,footer{color:var(--cr-secondary);font-size:12px}
+.palette{align-items:stretch;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:8px;margin-top:17px}
+.chip{text-align:left;min-width:0}
+.patch{display:block;height:87px;background:var(--paint);border-radius:5px;border:1px solid color-mix(in srgb,var(--cr-body) 12%,transparent);position:relative}
+.chip:hover .patch:after,.chip:focus-visible .patch:after{content:"复制";position:absolute;inset:0;display:grid;place-items:center;background:#0005;color:white;border-radius:inherit;font-size:13px}
+.chip strong{font:600 17px/1.7 var(--cr-body-font);margin-top:9px;display:block;letter-spacing:.1em}
+.chip small{font:12px/1.6 var(--mono);color:var(--cr-secondary)}
+.section{margin-top:34px;padding-top:27px;border-top:1px solid var(--cr-rule)}
+.specimen{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,5vw,68px);margin-top:23px}
+article{font:var(--cr-body-weight) var(--cr-body-size)/var(--cr-leading) var(--cr-body-font)}
+h3{width:fit-content;font:var(--cr-heading-weight) var(--cr-h3)/var(--cr-heading-leading) var(--cr-heading-font);color:var(--cr-heading);letter-spacing:var(--cr-heading-tracking);margin-bottom:10px;background:linear-gradient(179deg,transparent 4%,var(--cr-heading-mark) 12% 82%,transparent 96%) left bottom .13em /var(--cr-mark3) .38em no-repeat}
+article strong{font-weight:var(--cr-strong-weight);color:var(--cr-strong);background:linear-gradient(transparent 32%,var(--cr-strong-mark) 32% 91%,transparent 91%);text-decoration:underline var(--cr-strong-style) var(--cr-strong-wave);text-underline-offset:.19em}
+article p+p{margin-top:var(--cr-paragraph-gap)}
+article a{color:var(--cr-link);text-underline-offset:.2em}
+article code{font:.85em var(--cr-code-font);color:var(--cr-inline);padding:1px var(--cr-inline-padding);background:var(--cr-inline-bg);box-shadow:var(--cr-inline-shadow);border-radius:var(--cr-inline-radius)}
+blockquote{margin:18px 0 0;background:var(--cr-quote-bg);color:var(--cr-quote);border-radius:var(--cr-quote-radius);padding:var(--cr-quote-pad-y) var(--cr-quote-pad-x);font-size:.94em}
+.code{align-self:center;border-radius:var(--cr-code-radius);background:var(--cr-code-bg);color:var(--cr-code-fg);overflow:hidden;min-width:0}
+.codebar{height:37px;padding:0 16px;background:var(--cr-code-bar);font:11px var(--mono);letter-spacing:.08em;border-bottom:1px solid var(--cr-code-rule);color:var(--cr-code-lang)}
+.dots{width:11px;height:11px;border-radius:100%;background:var(--cr-red);box-shadow:19px 0 var(--cr-yellow),38px 0 var(--cr-green)}
+pre{margin:0;padding:16px var(--cr-code-inset) 18px;font:var(--cr-code-size)/var(--cr-code-leading) var(--cr-code-font);overflow:auto;tab-size:2}
+pre span{color:var(--ink)}
+.search,select{border:1px solid var(--cr-rule);border-radius:6px;padding:6px 10px;font-size:13px;min-height:36px}
+.search{gap:8px}.search input{width:200px;outline:none}.search:focus-within{border-color:var(--cr-link)}
+.search svg{width:16px;fill:none;stroke:var(--cr-secondary);stroke-width:1.6}
+input::placeholder{color:var(--cr-secondary)}
+.controls{gap:10px}
+#catalogue-table{margin-top:18px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;table-layout:fixed}
+th{background:var(--cr-table-head);color:var(--cr-table-title);padding:10px 14px;font-weight:500}
+td{padding:12px 14px;border-bottom:1px solid var(--cr-rule);vertical-align:middle;overflow-wrap:anywhere}
+tr:hover{background:var(--cr-row-hover)}
+td small{color:var(--cr-secondary);font-size:11px;display:block;margin-top:3px}
+td button,.mono{font:12px/1.65 var(--mono);text-align:left;overflow-wrap:anywhere;max-width:100%}
+td button:hover{text-decoration:underline}
+td i{display:inline-block;background:var(--paint);width:21px;height:21px;vertical-align:middle;border-radius:50%;margin-right:9px;border:1px solid var(--cr-rule)}
+td:nth-child(2) button{color:var(--cr-link)}
+#count{min-width:30px;color:var(--cr-secondary);font:13px var(--mono)}
+#empty{padding:20px 0}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:10px 18px;box-shadow:0 3px 20px #0002;border-radius:6px;background:var(--cr-heading);color:var(--cr-paper);max-width:90vw;overflow-wrap:anywhere}
+#toast:empty{display:none}
+footer{padding:18px 0}
+@media(max-width:820px){
+ .brand small{display:none}.specimen{grid-template-columns:1fr}.palette{grid-template-columns:repeat(4,1fr);row-gap:18px}
+ .patch{height:68px}.hero>svg{width:51%}#desc{max-width:62%}
+ .controls{flex-wrap:wrap}.heading:has(.controls){align-items:flex-start;gap:14px;flex-direction:column}
+}
+@media(max-width:600px){
+ header{flex-wrap:wrap;height:auto;padding:20px 0;gap:16px}.brand small{display:block}nav{width:100%;justify-content:space-between}
+ .hero{padding:24px 0 14px}.hero>svg{width:100%;height:auto;position:static;margin-top:10px}
+ #desc{max-width:none;font-size:14px}.english{font-size:18px}.chip small{font-size:10px}.chip strong{font-size:15px}
+ .hint{font-size:11px}.heading{gap:6px;flex-wrap:wrap}.section-title{gap:8px}
+ .controls{width:100%}.search{flex:1;min-width:130px}.search input{width:100%;min-width:0}
+ thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:14px 0;border-bottom:1px solid var(--cr-rule)}
+ td{padding:0;border:0}td:first-child{grid-column:1/-1;font-weight:600}td:first-child small{display:inline;margin-left:10px}
+ td:nth-child(2){grid-column:1/-1}td:nth-child(3):before{content:'浅色  '}td:nth-child(4):before{content:'深色  '}
+ td i{margin-right:4px;width:14px;height:14px}td button{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 5Q9 4 14 8Q19 4 26 5V23Q19 22 14 25Q9 22 2 23Z M14 8V25M5 10L11 11.5M5 14L11 15.5M23 10L17 11.5M23 14L17 15.5"/></svg>主题色谱<small>CODEX READER</small></div>
+  <nav><div class="switch" id="themes" aria-label="切换主题"></div><button id="mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z"/></svg><span>深色</span></button></nav>
+</header>
+<section class="hero">
+  <div class="english" id="en"></div>
+  <div class="title"><h1 id="zh"></h1><span class="seal">阅色</span></div>
+  <p id="desc"></p>
+  <svg viewBox="0 0 600 260" aria-hidden="true">
+    <defs>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ridge" x1="0" y1="0" x2=".05" y2="1"><stop stop-color="currentColor" stop-opacity=".56"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient>
+      <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+      <mask id="mist"><rect width="600" height="260" fill="url(#fade)"/></mask>
+      <filter id="rock" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".058 .1" numOctaves="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <path id="pine" d="M0 0l-1 -3 -7 1 6 -5 -4 1 5 -5 -3 1 4 -8 4 8 -3 -1 5 6 -4 -1 6 5 -7 -2V0Z"/>
+    </defs>
+    <g mask="url(#mist)">
+      <circle cx="386" cy="66" r="27" fill="var(--seal)" opacity=".82"/>
+      <g filter="url(#rock)">
+        <path fill="url(#far)" d="M-5 143Q58 121 98 111L142 91 158 95 176 82 201 100 226 84 241 86 259 66 276 72 300 47 323 59 359 96 381 109 400 91 422 94 478 58 550 126 608 92V168H-5Z"/>
+        <path fill="url(#far)" d="M-5 127L60 94 94 80 122 103 135 93 192 125 242 100 300 123 329 109 344 109 360 101 406 124 438 109 464 115 532 60 556 71 609 67V166H-5Z"/>
+        <path fill="url(#ridge)" d="M-5 144L54 123 86 114 99 113 127 91 140 94 155 85 175 99 183 98 208 120 223 121 245 136 276 150 323 156 263 161H-5Z"/>
+        <path fill="url(#ridge)" d="M236 173L299 148 318 150 361 127 379 131 401 121 436 117 468 86 482 89 519 52 532 60 548 46 575 73 606 81 607 178Z"/>
+        <path fill="url(#ridge)" d="M329 180L389 162 420 147 446 147 487 121 501 123 538 92 578 110 605 87V193Z"/>
+      </g>
+      <g fill="var(--cr-heading)" opacity=".77">
+        <path d="M0 179Q50 175 99 159L143 157 175 169 194 169 231 178Z"/>
+        <g transform="translate(125 158)"><use href="#pine" transform="translate(-24 3) scale(.8)"/><use href="#pine" transform="translate(-11) scale(1.2 1.55)"/><use href="#pine" transform="scale(.8 1.2)"/><use href="#pine" transform="translate(11 1) scale(.7)"/><use href="#pine" transform="translate(25 4) scale(1.15 1.3)"/><use href="#pine" transform="translate(40 8) scale(.75)"/></g>
+        <path d="M365 197L406 193 454 180 484 178 522 155 542 157 604 147V205Z"/>
+        <g transform="translate(486 179)"><use href="#pine" transform="translate(-36 3) scale(.7)"/><use href="#pine" transform="translate(-21 0) scale(1.4 1.8)"/><use href="#pine" transform="translate(-8) scale(.75 1.2)"/><use href="#pine" transform="translate(6 -4) scale(1.2)"/><use href="#pine" transform="translate(18 -11) scale(.7)"/><use href="#pine" transform="translate(36 -18) scale(1.4 1.7)"/><use href="#pine" transform="translate(51 -20) scale(1.3 2.6)"/><use href="#pine" transform="translate(68 -22) scale(1.45 2)"/></g>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1" opacity=".35">
+        <path d="M12 185H189m-64 4h112m-164 7h93m60-14h77m-113 22h64m20 14h117m-140 5h123m-80 6h44m21 7h34m7-33h119m-63 7h157m-71 6h32m-380-2h35m240-42h20"/>
+      </g>
+      <g fill="var(--cr-heading)">
+        <path d="M244 209Q273 214 315 208L306 214H254Z M270 210Q274 195 285 198L294 201 298 210Z"/>
+        <path stroke="var(--cr-heading)" fill="none" stroke-linecap="round" stroke-width="1.4" d="M260 209l4 -10 5 5m-18 -12l22 20M189 53q7 -2 12 4 1 -5 8 -7m7 -13q5 0 8 3 3 -5 7 -5m-2 28q4 -1 7 2 2 -3 5 -3"/>
+        <path d="M258 199l6 -5 6 4Z"/>
+      </g>
+    </g>
+  </svg>
+</section>
+<div class="heading">
+  <div class="section-title"><span class="idx">01</span><h2>基础色</h2></div>
+  <span class="hint">点击色块复制色值</span>
+</div>
+<div id="palette" class="palette"></div>
+<section class="section">
+  <div class="heading">
+    <div class="section-title"><span class="idx">02</span><h2>阅读样张</h2></div>
+    <span id="metrics" class="hint"></span>
+  </div>
+  <div class="specimen">
+    <article><h3>小舟过石桥</h3>
+      <p>雨停时，河面起了薄雾。船家收了篷，<strong>一川新绿</strong>从桥洞里慢慢展开。沿岸的屋檐还在滴水。</p>
+      <p>在<a href="#catalogue">渡口手记</a>里，今天的水位记作 <code>1.28 m</code>。</p>
+      <blockquote>傍晚归来，青山只剩一笔，灯火却多了几家。</blockquote>
+    </article>
+    <div class="code"><div class="codebar"><i class="dots"></i>TYPESCRIPT</div>
+<pre><span data-k="comment">// 石桥下的水位</span>
+<span data-k="key">type</span> <span data-k="type">Reading</span> = { <span data-k="property">tide</span>: <span data-k="type">number</span> }
+
+<span data-k="key">const</span> <span data-k="variable">river</span>: <span data-k="type">Reading</span> = { <span data-k="property">tide</span>: <span data-k="number">1.28</span> }
+<span data-k="key">const</span> <span data-k="variable">unit</span> = <span data-k="string">"m"</span>
+
+<span data-k="key">if</span> (<span data-k="regexp">/^m$/</span>.<span data-k="call">test</span>(<span data-k="variable">unit</span>)) {
+  <span data-k="call">report</span>(<span data-k="variable">river</span>.<span data-k="property">tide</span>, <span data-k="variable">unit</span>)
+}</pre>
+    </div>
+  </div>
+</section>
+<section class="section" id="catalogue">
+  <div class="heading">
+    <div class="section-title"><span class="idx">03</span><h2>变量索引</h2><span id="count"></span></div>
+    <div class="controls"><select id="group" aria-label="筛选分组"><option value="">全部分组</option></select><label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" placeholder="搜索用途、变量或色值" aria-label="搜索变量"></label></div>
+  </div>
+  <div id="catalogue-table">
+    <table><thead><tr><th>用途</th><th>变量路径与 CSS 名称</th><th>浅色</th><th>深色</th></tr></thead><tbody id="rows"></tbody></table>
+    <p hidden id="empty">没有匹配的变量，试试其他关键词。</p>
+  </div>
+</section>
+<footer><span>Codex Reader　/　Theme v1</span><span class="hint">点击路径、变量名或数值即可复制</span></footer>
+<div id="toast" role="status"></div>
+</main>
+<script id="data" type="application/json">{"themes":[{"$schema":"../theme.schema.json","version":1,"id":"misty-jiangnan","zh":"烟雨江南","en":"Misty Jiangnan","description":"暖纸衬松烟，青瓷染标题。正文排作宋体，朱砂只点在圈画和批注处。","palette":{"paper":{"name":"素笺","light":"#f8f5eb","dark":"#191f1e"},"ink":{"name":"松烟","light":"#393830","dark":"#e0dccb"},"title":{"name":"黛青","light":"#203e3b","dark":"#e9eddb"},"muted":{"name":"远山","light":"#706e60","dark":"#b0b4a4"},"accent":{"name":"青瓷","light":"#25695f","dark":"#89cdba"},"rule":{"name":"竹纸","light":"#ddd6c3","dark":"#404a42"},"seal":{"name":"朱砂","light":"#a43b2b","dark":"#f49c82"},"ochre":{"name":"赭石","light":"#815325","dark":"#e1b47a"}},"tokens":{"text":{"list":{"light":"#343b31","dark":"#dedfca"},"marker":"{palette.ochre}"},"typography":{"body-font":["Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","serif"],"body-size":17,"leading":1.92,"page-padding":44},"headings":{"heading-font":["Kaiti SC","STKaiti","Songti SC","STSong","serif"],"heading-tracking":0.06,"heading-mark":{"mix":"{palette.accent}","percent":17,"darkPercent":26}},"links":{"hover":"{palette.seal}","anchor":"{palette.ochre}"},"emphasis":{"strong":"{palette.seal}","strong-mark":{"mix":"{palette.seal}","percent":10,"darkPercent":13},"strong-wave":{"mix":"{palette.seal}","percent":68},"strong-style":"dotted"},"quote":{"quote":{"light":"#3b4942","dark":"#d9e1d0"},"quote-bg":{"light":"#ececde","dark":"#282e29"},"quote-radius":6},"alerts":{"note-bg":{"light":"#e6eeec","dark":"#233437"},"note-icon":{"light":"#456975","dark":"#97c6d4"},"tip-bg":{"light":"#e6eddf","dark":"#21342e"},"tip-icon":"{palette.accent}","important-bg":{"light":"#eee7eb","dark":"#342c35"},"important-icon":{"light":"#79576d","dark":"#d5b3c9"},"warning-bg":{"light":"#f5ead0","dark":"#3a3021"},"warning-icon":"{palette.ochre}","caution-bg":{"light":"#f5e4da","dark":"#3b2925"},"caution-icon":"{palette.seal}"},"inline":{"inline-radius":3,"inline-bg":{"light":"#eee9da","dark":"#28302c"},"inline-shadow":{"y":1,"blur":2,"light":8,"dark":20}},"table":{"table":{"light":"#fbf9f1","dark":"#1d2422"},"stripe":{"light":"#f4f0e4","dark":"#232c28"},"table-head":{"light":"#e2e9df","dark":"#2b3a34"},"row-hover":{"light":"#ece9d9","dark":"#353e34"},"table-size":15,"table-radius":5},"code":{"code-bg":"#192523","code-fg":"#e5e4d2","code-bar":"#243330","code-rule":"#3c4b44","code-lang":"#b6c1b1","code-radius":7},"syntax":{"key":"#f69a85","string":"#b6d796","call":"#9ccfe0","number":"#edba7b","comment":"#9eafa3","variable":"#e6d399","type":"#ceb4db","property":"#87d5bd","regexp":"#efa8b6"},"diagram":{"diagram-edge":"{text.secondary}","diagram-radius":5,"diagram-blue":{"light":"#91b2c0","dark":"#406272"},"diagram-mint":{"light":"#8fbbaa","dark":"#356354"},"diagram-gold":{"light":"#ddb774","dark":"#7d5b32"},"diagram-lilac":{"light":"#c1a5b8","dark":"#70546c"},"diagram-coral":{"light":"#d98e78","dark":"#8b4c42"}}},"light":{"paper":"#f8f5eb","body":"#393830","heading":"#203e3b","secondary":"#706e60","list":"#343b31","marker":"#815325","strike":"#706e60","rule":"#ddd6c3","link":"#25695f","local":"#25695f","anchor":"#815325","mail":"#25695f","hover":"#a43b2b","body-font":"\"Songti SC\", \"STSong\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", serif","body-size":"17px","body-weight":"400","list-weight":"500","leading":"1.92","paragraph-gap":"2px","page-padding":"44px","heading-font":"\"Kaiti SC\", \"STKaiti\", \"Songti SC\", \"STSong\", serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0.06em","heading-mark":"#25695f2b","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#a43b2b","strong-weight":"600","strong-mark":"#a43b2b1a","strong-wave":"#a43b2bad","strong-style":"dotted","quote":"#3b4942","quote-bg":"#ececde","quote-radius":"6px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#e6eeec","note-icon":"#456975","tip-bg":"#e6eddf","tip-icon":"#25695f","important-bg":"#eee7eb","important-icon":"#79576d","warning-bg":"#f5ead0","warning-icon":"#815325","caution-bg":"#f5e4da","caution-icon":"#a43b2b","inline":"#343b31","inline-bg":"#eee9da","inline-weight":"400","inline-padding":"5px","inline-radius":"3px","inline-shadow":"0 1px 2px rgb(0 0 0 / 8%)","border":"#ddd6c3","table":"#fbf9f1","stripe":"#f4f0e4","table-head":"#e2e9df","table-title":"#203e3b","row-hover":"#ece9d9","table-column-min":"84px","table-radius":"5px","table-size":"15px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#192523","code-fg":"#e5e4d2","code-bar":"#243330","code-rule":"#3c4b44","code-lang":"#b6c1b1","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"7px","code-inset":"16px","key":"#f69a85","string":"#b6d796","call":"#9ccfe0","number":"#edba7b","comment":"#9eafa3","variable":"#e6d399","type":"#ceb4db","property":"#87d5bd","regexp":"#efa8b6","math-color":"#203e3b","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#203e3b","diagram-edge":"#706e60","diagram-surface":"#fbf9f1","diagram-radius":"5px","diagram-blue":"#91b2c0","diagram-blue-wash":"#d7e3e4","diagram-blue-line":"#567986","diagram-mint":"#8fbbaa","diagram-mint-wash":"#d6e4d5","diagram-mint-line":"#3c7b70","diagram-lilac":"#c1a5b8","diagram-lilac-wash":"#e6dbe2","diagram-lilac-line":"#89687e","diagram-gold":"#ddb774","diagram-gold-wash":"#f1e1bf","diagram-gold-line":"#956936","diagram-coral":"#d98e78","diagram-coral-wash":"#f0d5c8","diagram-coral-line":"#b04d3c"},"dark":{"paper":"#191f1e","body":"#e0dccb","heading":"#e9eddb","secondary":"#b0b4a4","list":"#dedfca","marker":"#e1b47a","strike":"#b0b4a4","rule":"#404a42","link":"#89cdba","local":"#89cdba","anchor":"#e1b47a","mail":"#89cdba","hover":"#f49c82","body-font":"\"Songti SC\", \"STSong\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", serif","body-size":"17px","body-weight":"400","list-weight":"500","leading":"1.92","paragraph-gap":"2px","page-padding":"44px","heading-font":"\"Kaiti SC\", \"STKaiti\", \"Songti SC\", \"STSong\", serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0.06em","heading-mark":"#89cdba42","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#f49c82","strong-weight":"600","strong-mark":"#f49c8221","strong-wave":"#f49c82ad","strong-style":"dotted","quote":"#d9e1d0","quote-bg":"#282e29","quote-radius":"6px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#233437","note-icon":"#97c6d4","tip-bg":"#21342e","tip-icon":"#89cdba","important-bg":"#342c35","important-icon":"#d5b3c9","warning-bg":"#3a3021","warning-icon":"#e1b47a","caution-bg":"#3b2925","caution-icon":"#f49c82","inline":"#dedfca","inline-bg":"#28302c","inline-weight":"400","inline-padding":"5px","inline-radius":"3px","inline-shadow":"0 1px 2px rgb(0 0 0 / 20%)","border":"#404a42","table":"#1d2422","stripe":"#232c28","table-head":"#2b3a34","table-title":"#e9eddb","row-hover":"#353e34","table-column-min":"84px","table-radius":"5px","table-size":"15px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#192523","code-fg":"#e5e4d2","code-bar":"#243330","code-rule":"#3c4b44","code-lang":"#b6c1b1","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"7px","code-inset":"16px","key":"#f69a85","string":"#b6d796","call":"#9ccfe0","number":"#edba7b","comment":"#9eafa3","variable":"#e6d399","type":"#ceb4db","property":"#87d5bd","regexp":"#efa8b6","math-color":"#e9eddb","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#e9eddb","diagram-edge":"#b0b4a4","diagram-surface":"#1d2422","diagram-radius":"5px","diagram-blue":"#406272","diagram-blue-wash":"#283c42","diagram-blue-line":"#84b0be","diagram-mint":"#356354","diagram-mint-wash":"#253c35","diagram-mint-line":"#77b6a4","diagram-lilac":"#70546c","diagram-lilac-wash":"#3f333f","diagram-lilac-line":"#bf9eb5","diagram-gold":"#7d5b32","diagram-gold-wash":"#463824","diagram-gold-line":"#cba06a","diagram-coral":"#8b4c42","diagram-coral-wash":"#492f2a","diagram-coral-line":"#dd8a74"}},{"$schema":"../theme.schema.json","version":1,"id":"river-moon","zh":"江月","en":"River Moon","description":"江月 · River Moon","palette":{"paper":{"name":"薄雾","light":"#fafafa","dark":"#1e1e20"},"ink":{"name":"炭灰","light":"#333333","dark":"#d8d8dc"},"title":{"name":"玄黑","light":"#1d1d1f","dark":"#f5f5f7"},"muted":{"name":"岩灰","light":"#626267","dark":"#aeaeb2"},"accent":{"name":"清蓝","light":"#0066cc","dark":"#64b5ff"},"rule":{"name":"银灰","light":"#e5e5ea","dark":"#424245"}},"tokens":{},"light":{"paper":"#fafafa","body":"#333333","heading":"#1d1d1f","secondary":"#626267","list":"#333333","marker":"#626267","strike":"#626267","rule":"#e5e5ea","link":"#0066cc","local":"#0066cc","anchor":"#0066cc","mail":"#0066cc","hover":"#0066cc","body-font":"\"PingFang SC\", system-ui, sans-serif","body-size":"16px","body-weight":"400","list-weight":"500","leading":"1.85","paragraph-gap":"2px","page-padding":"40px","heading-font":"\"PingFang SC\", system-ui, sans-serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0em","heading-mark":"#0066cc38","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#1d1d1f","strong-weight":"600","strong-mark":"#0066cc29","strong-wave":"#0066ccc7","strong-style":"wavy","quote":"#48484f","quote-bg":"#f1f2f4","quote-radius":"14px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#eff6ff","note-icon":"#2474c5","tip-bg":"#edf9f1","tip-icon":"#218254","important-bg":"#f5f1fe","important-icon":"#8056c0","warning-bg":"#fff7e6","warning-icon":"#a76508","caution-bg":"#fff0f1","caution-icon":"#c33e4e","inline":"#333333","inline-bg":"#ededf0","inline-weight":"400","inline-padding":"5px","inline-radius":"5px","inline-shadow":"0 1px 2px rgb(0 0 0 / 9%)","border":"#e5e5ea","table":"#ffffff","stripe":"#fafafa","table-head":"#f5f5f7","table-title":"#1d1d1f","row-hover":"#ededf0","table-column-min":"84px","table-radius":"10px","table-size":"14px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#1c1c1e","code-fg":"#ebebf0","code-bar":"#28282b","code-rule":"#39393d","code-lang":"#b6b6bc","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"11px","code-inset":"16px","key":"#ff87b7","string":"#9edba7","call":"#84c5ff","number":"#ffb478","comment":"#97a4b6","variable":"#f4d889","type":"#c6a4ff","property":"#7cdbd8","regexp":"#ff958c","math-color":"#1d1d1f","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#1d1d1f","diagram-edge":"#61748c","diagram-surface":"#ffffff","diagram-radius":"8px","diagram-blue":"#86b8f4","diagram-blue-wash":"#dcebfd","diagram-blue-line":"#3a83cf","diagram-mint":"#7dcfb8","diagram-mint-wash":"#d9f1e7","diagram-mint-line":"#35936a","diagram-lilac":"#bba4ee","diagram-lilac-wash":"#ebe3fb","diagram-lilac-line":"#8d67ca","diagram-gold":"#f5cb7c","diagram-gold-wash":"#fdefd3","diagram-gold-line":"#b87b22","diagram-coral":"#f7a8a0","diagram-coral-wash":"#fee3e2","diagram-coral-line":"#ce5560"},"dark":{"paper":"#1e1e20","body":"#d8d8dc","heading":"#f5f5f7","secondary":"#aeaeb2","list":"#d8d8dc","marker":"#aeaeb2","strike":"#aeaeb2","rule":"#424245","link":"#64b5ff","local":"#64b5ff","anchor":"#64b5ff","mail":"#64b5ff","hover":"#64b5ff","body-font":"\"PingFang SC\", system-ui, sans-serif","body-size":"16px","body-weight":"400","list-weight":"500","leading":"1.85","paragraph-gap":"2px","page-padding":"40px","heading-font":"\"PingFang SC\", system-ui, sans-serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0em","heading-mark":"#64b5ff38","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#f5f5f7","strong-weight":"600","strong-mark":"#64b5ff3d","strong-wave":"#64b5ffc7","strong-style":"wavy","quote":"#d1d1d6","quote-bg":"#29292d","quote-radius":"14px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#202f41","note-icon":"#80bcff","tip-bg":"#1e332a","tip-icon":"#77d6a2","important-bg":"#312940","important-icon":"#c4a5ff","warning-bg":"#38301f","warning-icon":"#ffce71","caution-bg":"#3b252a","caution-icon":"#ff929f","inline":"#d8d8dc","inline-bg":"#161618","inline-weight":"400","inline-padding":"5px","inline-radius":"5px","inline-shadow":"0 1px 2px rgb(0 0 0 / 24%)","border":"#424245","table":"#1c1c1e","stripe":"#232325","table-head":"#2c2c2e","table-title":"#f5f5f7","row-hover":"#363639","table-column-min":"84px","table-radius":"10px","table-size":"14px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#1c1c1e","code-fg":"#ebebf0","code-bar":"#28282b","code-rule":"#39393d","code-lang":"#b6b6bc","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"11px","code-inset":"16px","key":"#ff87b7","string":"#9edba7","call":"#84c5ff","number":"#ffb478","comment":"#97a4b6","variable":"#f4d889","type":"#c6a4ff","property":"#7cdbd8","regexp":"#ff958c","math-color":"#f5f5f7","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#f5f5f7","diagram-edge":"#a3b4c9","diagram-surface":"#1c1c1e","diagram-radius":"8px","diagram-blue":"#3a6595","diagram-blue-wash":"#253950","diagram-blue-line":"#71a9e8","diagram-mint":"#266b5d","diagram-mint-wash":"#1f3d33","diagram-mint-line":"#65be93","diagram-lilac":"#684d92","diagram-lilac-wash":"#3b2f4f","diagram-lilac-line":"#b092e7","diagram-gold":"#815922","diagram-gold-wash":"#453720","diagram-gold-line":"#e3b460","diagram-coral":"#894747","diagram-coral-wash":"#492b2f","diagram-coral-line":"#e5828c"}},{"$schema":"../theme.schema.json","version":1,"id":"spring-breeze","zh":"如沐春风","en":"Spring Breeze","description":"薄灰纸面，苹方正文。以一笔清蓝串起标题、链接和重点。","palette":{"paper":{"name":"薄雾","light":"#fafafa","dark":"#1e1e20"},"ink":{"name":"炭灰","light":"#333333","dark":"#d8d8dc"},"title":{"name":"玄黑","light":"#1d1d1f","dark":"#f5f5f7"},"muted":{"name":"岩灰","light":"#626267","dark":"#aeaeb2"},"accent":{"name":"清蓝","light":"#0066cc","dark":"#64b5ff"},"rule":{"name":"银灰","light":"#e5e5ea","dark":"#424245"}},"tokens":{"text":{"list":{"light":"#2e2e2e","dark":"#d8d8dc"},"strike":{"light":"#717175","dark":"#99999f"}}},"light":{"paper":"#fafafa","body":"#333333","heading":"#1d1d1f","secondary":"#626267","list":"#2e2e2e","marker":"#626267","strike":"#717175","rule":"#e5e5ea","link":"#0066cc","local":"#0066cc","anchor":"#0066cc","mail":"#0066cc","hover":"#0066cc","body-font":"\"PingFang SC\", system-ui, sans-serif","body-size":"16px","body-weight":"400","list-weight":"500","leading":"1.85","paragraph-gap":"2px","page-padding":"40px","heading-font":"\"PingFang SC\", system-ui, sans-serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0em","heading-mark":"#0066cc38","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#1d1d1f","strong-weight":"600","strong-mark":"#0066cc29","strong-wave":"#0066ccc7","strong-style":"wavy","quote":"#48484f","quote-bg":"#f1f2f4","quote-radius":"14px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#eff6ff","note-icon":"#2474c5","tip-bg":"#edf9f1","tip-icon":"#218254","important-bg":"#f5f1fe","important-icon":"#8056c0","warning-bg":"#fff7e6","warning-icon":"#a76508","caution-bg":"#fff0f1","caution-icon":"#c33e4e","inline":"#2e2e2e","inline-bg":"#ededf0","inline-weight":"400","inline-padding":"5px","inline-radius":"5px","inline-shadow":"0 1px 2px rgb(0 0 0 / 9%)","border":"#e5e5ea","table":"#ffffff","stripe":"#fafafa","table-head":"#f5f5f7","table-title":"#1d1d1f","row-hover":"#ededf0","table-column-min":"84px","table-radius":"10px","table-size":"14px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#1c1c1e","code-fg":"#ebebf0","code-bar":"#28282b","code-rule":"#39393d","code-lang":"#b6b6bc","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"11px","code-inset":"16px","key":"#ff87b7","string":"#9edba7","call":"#84c5ff","number":"#ffb478","comment":"#97a4b6","variable":"#f4d889","type":"#c6a4ff","property":"#7cdbd8","regexp":"#ff958c","math-color":"#1d1d1f","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#1d1d1f","diagram-edge":"#61748c","diagram-surface":"#ffffff","diagram-radius":"8px","diagram-blue":"#86b8f4","diagram-blue-wash":"#dcebfd","diagram-blue-line":"#3a83cf","diagram-mint":"#7dcfb8","diagram-mint-wash":"#d9f1e7","diagram-mint-line":"#35936a","diagram-lilac":"#bba4ee","diagram-lilac-wash":"#ebe3fb","diagram-lilac-line":"#8d67ca","diagram-gold":"#f5cb7c","diagram-gold-wash":"#fdefd3","diagram-gold-line":"#b87b22","diagram-coral":"#f7a8a0","diagram-coral-wash":"#fee3e2","diagram-coral-line":"#ce5560"},"dark":{"paper":"#1e1e20","body":"#d8d8dc","heading":"#f5f5f7","secondary":"#aeaeb2","list":"#d8d8dc","marker":"#aeaeb2","strike":"#99999f","rule":"#424245","link":"#64b5ff","local":"#64b5ff","anchor":"#64b5ff","mail":"#64b5ff","hover":"#64b5ff","body-font":"\"PingFang SC\", system-ui, sans-serif","body-size":"16px","body-weight":"400","list-weight":"500","leading":"1.85","paragraph-gap":"2px","page-padding":"40px","heading-font":"\"PingFang SC\", system-ui, sans-serif","heading-weight":"600","heading-leading":"1.4","heading-tracking":"0em","heading-mark":"#64b5ff38","h1":"34px","mark1":"95%","pad1":"25px 12px","h2":"30px","mark2":"80%","pad2":"22px 10px","h3":"26px","mark3":"65%","pad3":"19px 8px","h4":"22px","mark4":"50%","pad4":"16px 6px","h5":"18px","mark5":"35%","pad5":"13px 4px","h6":"16px","mark6":"20%","pad6":"10px 2px","strong":"#f5f5f7","strong-weight":"600","strong-mark":"#64b5ff3d","strong-wave":"#64b5ffc7","strong-style":"wavy","quote":"#d1d1d6","quote-bg":"#29292d","quote-radius":"14px","quote-pad-x":"24px","quote-pad-y":"18px","note-bg":"#202f41","note-icon":"#80bcff","tip-bg":"#1e332a","tip-icon":"#77d6a2","important-bg":"#312940","important-icon":"#c4a5ff","warning-bg":"#38301f","warning-icon":"#ffce71","caution-bg":"#3b252a","caution-icon":"#ff929f","inline":"#d8d8dc","inline-bg":"#161618","inline-weight":"400","inline-padding":"5px","inline-radius":"5px","inline-shadow":"0 1px 2px rgb(0 0 0 / 24%)","border":"#424245","table":"#1c1c1e","stripe":"#232325","table-head":"#2c2c2e","table-title":"#f5f5f7","row-hover":"#363639","table-column-min":"84px","table-radius":"10px","table-size":"14px","table-leading":"1.65","table-padding":"10px 14px","code-bg":"#1c1c1e","code-fg":"#ebebf0","code-bar":"#28282b","code-rule":"#39393d","code-lang":"#b6b6bc","red":"#ff5f57","yellow":"#febc2e","green":"#28c840","code-font":"\"SF Mono\", \"Menlo\", monospace","code-size":"13px","code-leading":"1.7","code-radius":"11px","code-inset":"16px","key":"#ff87b7","string":"#9edba7","call":"#84c5ff","number":"#ffb478","comment":"#97a4b6","variable":"#f4d889","type":"#c6a4ff","property":"#7cdbd8","regexp":"#ff958c","math-color":"#f5f5f7","math-inline":"21px","math-display":"24px","math-weight":"500","math-stroke":"0.017em","diagram-ink":"#f5f5f7","diagram-edge":"#a3b4c9","diagram-surface":"#1c1c1e","diagram-radius":"8px","diagram-blue":"#3a6595","diagram-blue-wash":"#253950","diagram-blue-line":"#71a9e8","diagram-mint":"#266b5d","diagram-mint-wash":"#1f3d33","diagram-mint-line":"#65be93","diagram-lilac":"#684d92","diagram-lilac-wash":"#3b2f4f","diagram-lilac-line":"#b092e7","diagram-gold":"#815922","diagram-gold-wash":"#453720","diagram-gold-line":"#e3b460","diagram-coral":"#894747","diagram-coral-wash":"#492b2f","diagram-coral-line":"#e5828c"}}],"tokens":{"paper":{"group":"text","label":"纸色","kind":"color","value":"{palette.paper}"},"body":{"group":"text","label":"正文","kind":"color","value":"{palette.ink}"},"heading":{"group":"text","label":"标题","kind":"color","value":"{palette.title}"},"secondary":{"group":"text","label":"辅助文字","kind":"color","value":"{palette.muted}"},"list":{"group":"text","label":"列表","kind":"color","value":"{text.body}"},"marker":{"group":"text","label":"列表符号","kind":"color","value":"{text.secondary}"},"strike":{"group":"text","label":"删除线","kind":"color","value":"{text.secondary}"},"rule":{"group":"text","label":"分隔线","kind":"color","value":"{palette.rule}"},"link":{"group":"links","label":"网页","kind":"color","value":"{palette.accent}"},"local":{"group":"links","label":"文件","kind":"color","value":"{links.link}"},"anchor":{"group":"links","label":"页内跳转","kind":"color","value":"{links.link}"},"mail":{"group":"links","label":"邮箱","kind":"color","value":"{links.link}"},"hover":{"group":"links","label":"悬停","kind":"color","value":"{links.link}"},"body-font":{"group":"typography","label":"正文字体栈","kind":"font","value":["PingFang SC","system-ui","sans-serif"]},"body-size":{"group":"typography","label":"正文字号","kind":"size","value":16},"body-weight":{"group":"typography","label":"正文字重","kind":"weight","value":400},"list-weight":{"group":"typography","label":"列表字重","kind":"weight","value":500},"leading":{"group":"typography","label":"正文行高倍数","kind":"leading","value":1.85},"paragraph-gap":{"group":"typography","label":"换段额外间距","kind":"inset","value":2},"page-padding":{"group":"typography","label":"两侧留白","kind":"gutter","value":40},"heading-font":{"group":"headings","label":"标题字体栈","kind":"font","value":["PingFang SC","system-ui","sans-serif"]},"heading-weight":{"group":"headings","label":"标题字重","kind":"weight","value":600},"heading-leading":{"group":"headings","label":"标题行高倍数","kind":"leading","value":1.4},"heading-tracking":{"group":"headings","label":"标题字距","kind":"tracking","value":0},"heading-mark":{"group":"headings","label":"标题底纹","kind":"color","value":{"mix":"{links.link}","percent":22}},"h1":{"group":"headings","label":"H1 字号","kind":"size","value":34},"mark1":{"group":"headings","label":"H1 底纹长度","kind":"percent","value":95},"pad1":{"group":"headings","label":"H1 上下留白","kind":"padding","value":[25,12]},"h2":{"group":"headings","label":"H2 字号","kind":"size","value":30},"mark2":{"group":"headings","label":"H2 底纹长度","kind":"percent","value":80},"pad2":{"group":"headings","label":"H2 上下留白","kind":"padding","value":[22,10]},"h3":{"group":"headings","label":"H3 字号","kind":"size","value":26},"mark3":{"group":"headings","label":"H3 底纹长度","kind":"percent","value":65},"pad3":{"group":"headings","label":"H3 上下留白","kind":"padding","value":[19,8]},"h4":{"group":"headings","label":"H4 字号","kind":"size","value":22},"mark4":{"group":"headings","label":"H4 底纹长度","kind":"percent","value":50},"pad4":{"group":"headings","label":"H4 上下留白","kind":"padding","value":[16,6]},"h5":{"group":"headings","label":"H5 字号","kind":"size","value":18},"mark5":{"group":"headings","label":"H5 底纹长度","kind":"percent","value":35},"pad5":{"group":"headings","label":"H5 上下留白","kind":"padding","value":[13,4]},"h6":{"group":"headings","label":"H6 字号","kind":"size","value":16},"mark6":{"group":"headings","label":"H6 底纹长度","kind":"percent","value":20},"pad6":{"group":"headings","label":"H6 上下留白","kind":"padding","value":[10,2]},"strong":{"group":"emphasis","label":"粗体","kind":"color","value":"{text.heading}"},"strong-weight":{"group":"emphasis","label":"粗体字重","kind":"weight","value":600},"strong-mark":{"group":"emphasis","label":"强调底纹","kind":"color","value":{"mix":"{links.link}","percent":16,"darkPercent":24}},"strong-wave":{"group":"emphasis","label":"强调下划线","kind":"color","value":{"mix":"{links.link}","percent":78}},"strong-style":{"group":"emphasis","label":"下划线样式","kind":"underline","value":"wavy"},"quote":{"group":"quote","label":"引用文字","kind":"color","value":{"light":"#48484f","dark":"#d1d1d6"}},"quote-bg":{"group":"quote","label":"引用底色","kind":"color","value":{"light":"#f1f2f4","dark":"#29292d"}},"quote-radius":{"group":"quote","label":"圆角","kind":"radius","value":14},"quote-pad-x":{"group":"quote","label":"左右留白","kind":"inset","value":24},"quote-pad-y":{"group":"quote","label":"上下留白","kind":"inset","value":18},"note-bg":{"group":"alerts","label":"说明底色","kind":"color","value":{"light":"#eff6ff","dark":"#202f41"}},"note-icon":{"group":"alerts","label":"说明图标","kind":"color","value":{"light":"#2474c5","dark":"#80bcff"}},"tip-bg":{"group":"alerts","label":"提示底色","kind":"color","value":{"light":"#edf9f1","dark":"#1e332a"}},"tip-icon":{"group":"alerts","label":"提示图标","kind":"color","value":{"light":"#218254","dark":"#77d6a2"}},"important-bg":{"group":"alerts","label":"重点底色","kind":"color","value":{"light":"#f5f1fe","dark":"#312940"}},"important-icon":{"group":"alerts","label":"重点图标","kind":"color","value":{"light":"#8056c0","dark":"#c4a5ff"}},"warning-bg":{"group":"alerts","label":"警告底色","kind":"color","value":{"light":"#fff7e6","dark":"#38301f"}},"warning-icon":{"group":"alerts","label":"警告图标","kind":"color","value":{"light":"#a76508","dark":"#ffce71"}},"caution-bg":{"group":"alerts","label":"风险底色","kind":"color","value":{"light":"#fff0f1","dark":"#3b252a"}},"caution-icon":{"group":"alerts","label":"风险图标","kind":"color","value":{"light":"#c33e4e","dark":"#ff929f"}},"inline":{"group":"inline","label":"行内文字","kind":"color","value":"{text.list}"},"inline-bg":{"group":"inline","label":"行内底色","kind":"color","value":{"light":"#ededf0","dark":"#161618"}},"inline-weight":{"group":"inline","label":"字重","kind":"weight","value":400},"inline-padding":{"group":"inline","label":"左右留白","kind":"inlineInset","value":5},"inline-radius":{"group":"inline","label":"圆角","kind":"radius","value":5},"inline-shadow":{"group":"inline","label":"阴影偏移、模糊与明暗不透明度","kind":"shadow","value":{"y":1,"blur":2,"light":9,"dark":24}},"border":{"group":"table","label":"边框","kind":"color","value":"{text.rule}"},"table":{"group":"table","label":"表格底色","kind":"color","value":{"light":"#ffffff","dark":"#1c1c1e"}},"stripe":{"group":"table","label":"隔行底色","kind":"color","value":{"light":"#fafafa","dark":"#232325"}},"table-head":{"group":"table","label":"表头底色","kind":"color","value":{"light":"#f5f5f7","dark":"#2c2c2e"}},"table-title":{"group":"table","label":"表头文字","kind":"color","value":"{text.heading}"},"row-hover":{"group":"table","label":"悬停行","kind":"color","value":{"light":"#ededf0","dark":"#363639"}},"table-column-min":{"group":"table","label":"最小列宽","kind":"column","value":84},"table-radius":{"group":"table","label":"圆角","kind":"radius","value":10},"table-size":{"group":"table","label":"表格字号","kind":"size","value":14},"table-leading":{"group":"table","label":"行高倍数","kind":"leading","value":1.65},"table-padding":{"group":"table","label":"上下、左右留白","kind":"padding","value":[10,14]},"code-bg":{"group":"code","label":"代码底色","kind":"color","value":"#1c1c1e"},"code-fg":{"group":"code","label":"普通代码","kind":"color","value":"#ebebf0"},"code-bar":{"group":"code","label":"标题栏","kind":"color","value":"#28282b"},"code-rule":{"group":"code","label":"分隔线","kind":"color","value":"#39393d"},"code-lang":{"group":"code","label":"语言名","kind":"color","value":"#b6b6bc"},"red":{"group":"code","label":"关闭","kind":"color","value":"#ff5f57"},"yellow":{"group":"code","label":"最小化","kind":"color","value":"#febc2e"},"green":{"group":"code","label":"全屏","kind":"color","value":"#28c840"},"code-font":{"group":"code","label":"等宽字体栈","kind":"font","value":["SF Mono","Menlo","monospace"]},"code-size":{"group":"code","label":"代码字号","kind":"size","value":13},"code-leading":{"group":"code","label":"行高倍数","kind":"leading","value":1.7},"code-radius":{"group":"code","label":"圆角","kind":"radius","value":11},"code-inset":{"group":"code","label":"左右留白","kind":"inset","value":16},"key":{"group":"syntax","label":"关键字","kind":"color","value":"#ff87b7"},"string":{"group":"syntax","label":"字符串","kind":"color","value":"#9edba7"},"call":{"group":"syntax","label":"函数","kind":"color","value":"#84c5ff"},"number":{"group":"syntax","label":"数字","kind":"color","value":"#ffb478"},"comment":{"group":"syntax","label":"注释","kind":"color","value":"#97a4b6"},"variable":{"group":"syntax","label":"变量","kind":"color","value":"#f4d889"},"type":{"group":"syntax","label":"类型","kind":"color","value":"#c6a4ff"},"property":{"group":"syntax","label":"属性","kind":"color","value":"#7cdbd8"},"regexp":{"group":"syntax","label":"正则表达式","kind":"color","value":"#ff958c"},"math-color":{"group":"math","label":"公式文字","kind":"color","value":"{text.heading}"},"math-inline":{"group":"math","label":"行内字号","kind":"size","value":21},"math-display":{"group":"math","label":"独立字号","kind":"size","value":24},"math-weight":{"group":"math","label":"字重","kind":"weight","value":500},"math-stroke":{"group":"math","label":"字形描边","kind":"stroke","value":0.017},"diagram-ink":{"group":"diagram","label":"图表文字","kind":"color","value":"{text.heading}"},"diagram-edge":{"group":"diagram","label":"连线","kind":"color","value":{"light":"#61748c","dark":"#a3b4c9"}},"diagram-surface":{"group":"diagram","label":"图表底色","kind":"color","value":"{table.table}"},"diagram-radius":{"group":"diagram","label":"节点圆角","kind":"radius","value":8},"diagram-blue":{"group":"diagram","label":"说明色系 · 图例","kind":"color","value":{"light":"#86b8f4","dark":"#3a6595"}},"diagram-blue-wash":{"group":"diagram","label":"说明色系 · 节点","kind":"color","value":{"mix":"{diagram.diagram-blue}","percent":18,"with":"{alerts.note-bg}"}},"diagram-blue-line":{"group":"diagram","label":"说明色系 · 描边","kind":"color","value":{"mix":"{alerts.note-icon}","percent":78,"with":"{diagram.diagram-blue}"}},"diagram-mint":{"group":"diagram","label":"提示色系 · 图例","kind":"color","value":{"light":"#7dcfb8","dark":"#266b5d"}},"diagram-mint-wash":{"group":"diagram","label":"提示色系 · 节点","kind":"color","value":{"mix":"{diagram.diagram-mint}","percent":18,"with":"{alerts.tip-bg}"}},"diagram-mint-line":{"group":"diagram","label":"提示色系 · 描边","kind":"color","value":{"mix":"{alerts.tip-icon}","percent":78,"with":"{diagram.diagram-mint}"}},"diagram-lilac":{"group":"diagram","label":"重点色系 · 图例","kind":"color","value":{"light":"#bba4ee","dark":"#684d92"}},"diagram-lilac-wash":{"group":"diagram","label":"重点色系 · 节点","kind":"color","value":{"mix":"{diagram.diagram-lilac}","percent":18,"with":"{alerts.important-bg}"}},"diagram-lilac-line":{"group":"diagram","label":"重点色系 · 描边","kind":"color","value":{"mix":"{alerts.important-icon}","percent":78,"with":"{diagram.diagram-lilac}"}},"diagram-gold":{"group":"diagram","label":"警告色系 · 图例","kind":"color","value":{"light":"#f5cb7c","dark":"#815922"}},"diagram-gold-wash":{"group":"diagram","label":"警告色系 · 节点","kind":"color","value":{"mix":"{diagram.diagram-gold}","percent":18,"with":"{alerts.warning-bg}"}},"diagram-gold-line":{"group":"diagram","label":"警告色系 · 描边","kind":"color","value":{"mix":"{alerts.warning-icon}","percent":78,"with":"{diagram.diagram-gold}"}},"diagram-coral":{"group":"diagram","label":"风险色系 · 图例","kind":"color","value":{"light":"#f7a8a0","dark":"#894747"}},"diagram-coral-wash":{"group":"diagram","label":"风险色系 · 节点","kind":"color","value":{"mix":"{diagram.diagram-coral}","percent":18,"with":"{alerts.caution-bg}"}},"diagram-coral-line":{"group":"diagram","label":"风险色系 · 描边","kind":"color","value":{"mix":"{alerts.caution-icon}","percent":78,"with":"{diagram.diagram-coral}"}}},"groups":{"text":"纸面与文字","links":"链接","typography":"正文与版心","headings":"六级标题","emphasis":"强调","quote":"引用","alerts":"提示块","inline":"行内代码","table":"表格","code":"代码块","syntax":"语法高亮","math":"数学公式","diagram":"Mermaid 图表"}}</script>
+<script>
+const by=id=>document.getElementById(id)
+const {themes,tokens,groups}=JSON.parse(by('data').textContent)
+const root=document.documentElement
+let theme=themes.find(t=>t.id==='misty-jiangnan')||themes[0],mode='light',timer
+function el(tag,text){
+  const node=document.createElement(tag)
+  if(text!==undefined)node.textContent=text
+  return node
+}
+async function copy(value){
+  try{await navigator.clipboard.writeText(value);by('toast').textContent='已复制  '+value}
+  catch{window.prompt('复制此值',value);return}
+  clearTimeout(timer)
+  timer=setTimeout(()=>by('toast').textContent='',1500)
+}
+function copyButton(value){
+  const button=el('button',value)
+  button.title='复制 '+value
+  button.onclick=()=>copy(value)
+  return button
+}
+function list(){
+  const query=by('query').value.trim().toLowerCase(),group=by('group').value
+  const rows=document.createDocumentFragment()
+  for(const [key,t] of Object.entries(tokens)){
+    const path=t.group+'.'+key,css='--cr-'+key
+    if(group&&group!==t.group)continue
+    if(![path,css,t.label,groups[t.group],theme.light[key],theme.dark[key]].join(' ').toLowerCase().includes(query))continue
+    const row=el('tr'),name=el('td',t.label),variable=el('td')
+    name.append(el('small',groups[t.group]))
+    const code=el('small')
+    code.append(copyButton(css))
+    variable.append(copyButton(path),code)
+    row.append(name,variable)
+    for(const m of ['light','dark']){
+      const val=theme[m][key],cell=el('td'),btn=copyButton(val)
+      if(t.kind==='color'){
+        const chip=el('i')
+        chip.style.setProperty('--paint',val)
+        btn.prepend(chip)
+      }
+      cell.append(btn)
+      row.append(cell)
+    }
+    rows.append(row)
+  }
+  by('count').textContent=rows.childElementCount+' / '+Object.keys(tokens).length
+  by('empty').hidden=rows.childElementCount>0
+  by('rows').replaceChildren(rows)
+}
+function render(){
+  root.style.colorScheme=mode
+  const styles=theme[mode]
+  for(const [k,v] of Object.entries(styles))root.style.setProperty('--cr-'+k,v)
+  root.style.setProperty('--seal',theme.palette.seal?.[mode]||styles.link)
+  by('mode').querySelector('span').textContent=mode==='light'?'深色':'浅色'
+  by('mode').querySelector('path').setAttribute('d',mode==='light'
+    ?'M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z'
+    :'M17 12a5 5 0 1 0 -10 0a5 5 0 0 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4 -1.4m11.2 -11.2L19 5')
+  for(const button of by('themes').children)button.setAttribute('aria-pressed',button.dataset.id===theme.id?'true':'false')
+  for(const [id,key] of [['zh','zh'],['en','en'],['desc','description']])by(id).textContent=theme[key]
+  by('metrics').textContent=styles['body-font'].split(',')[0].replaceAll('"','')+'　'+styles['body-size']+'　/　'+styles.leading+' 倍行高'
+  by('palette').replaceChildren()
+  by('palette').style.setProperty('--count',Math.min(8,Object.keys(theme.palette).length))
+  for(const [name,swatch] of Object.entries(theme.palette)){
+    const value=swatch[mode].toUpperCase()
+    const button=copyButton(value)
+    button.className='chip'
+    button.title='palette.'+name+' · 复制 '+value
+    button.style.setProperty('--paint',value)
+    const patch=el('span')
+    patch.className='patch'
+    button.replaceChildren(patch,el('strong',swatch.name),el('small',value))
+    by('palette').append(button)
+  }
+  list()
+}
+for(const t of themes){
+  const button=el('button',t.zh)
+  button.dataset.id=t.id
+  button.onclick=()=>{theme=t;render()}
+  by('themes').append(button)
+}
+for(const [id,title] of Object.entries(groups))by('group').append(new Option(title,id))
+for(const span of document.querySelectorAll('[data-k]'))span.style.setProperty('--ink','var(--cr-'+span.dataset.k+')')
+by('group').onchange=list
+by('query').oninput=list
+by('mode').onclick=()=>{mode=mode==='light'?'dark':'light';render()}
+render()
+</script>
+</body>
+</html>

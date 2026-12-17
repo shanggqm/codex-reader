@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题色谱 · Codex Reader</title>
+<style>
+*{box-sizing:border-box}
+:root{--cr-paper:#f8f5eb;--cr-heading:#203e3b;--cr-body:#393830;--cr-link:#25695f;--cr-rule:#ddd6c3;--cr-secondary:#706e60;--seal:#a43b2b;--mono:ui-monospace,'SF Mono',Menlo,monospace}
+body{margin:0;background:var(--cr-paper);color:var(--cr-body);font:14px/1.55 "PingFang SC",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:none;cursor:pointer;border:0}input{cursor:text}button{padding:0}button:hover{color:var(--cr-link)}
+:focus-visible{outline:2px solid var(--cr-link);outline-offset:3px}
+main{max-width:1220px;margin:auto;padding:0 clamp(20px,5vw,66px) 68px}
+header,nav,.brand,.switch,.heading,.palette,.controls,.label,.codebar,.search,.section-title,footer{display:flex;align-items:center}
+header,footer,.label,.heading,.codebar,.section-title{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--cr-rule);gap:20px}
+.brand{gap:12px;color:var(--cr-heading);font-weight:600;letter-spacing:.09em;font-size:16px}
+.brand svg{width:27px;height:27px;stroke:var(--cr-link);fill:none;stroke-width:1.55;stroke-linejoin:round}
+.brand small{border-left:1px solid var(--cr-rule);padding-left:14px;font:12px var(--mono);letter-spacing:.04em;color:var(--cr-secondary)}
+nav,.controls{gap:18px}nav{min-width:0}.switch{overflow-x:auto}.switch button{white-space:nowrap}
+.switch{border:1px solid var(--cr-rule);border-radius:8px;padding:3px;gap:3px}
+.switch button{min-height:30px;padding:3px 14px;line-height:1.5;font-size:13px;border-radius:5px}
+.switch button[aria-pressed="true"]{background:var(--cr-heading);color:var(--cr-paper)}
+#mode{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:13px}
+#mode svg{width:17px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round}
+.hero{position:relative;isolation:isolate;padding:46px 0 44px}
+.hero>svg{position:absolute;width:57%;height:100%;right:0;bottom:0;z-index:-1;overflow:visible;color:var(--cr-link)}
+.english{font:italic 22px/1.4 Georgia,serif;letter-spacing:.01em;color:var(--cr-link)}
+.title{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+h1,h2,p,h3{margin:0}
+h1{font:600 clamp(44px,5.15vw,65px)/1.25 var(--cr-heading-font);letter-spacing:.11em;color:var(--cr-heading)}
+.seal{writing-mode:vertical-rl;padding:5px 3px 4px;background:var(--seal);border-radius:4px;box-shadow:inset 0 0 0 1px var(--seal),inset 0 0 0 2px var(--cr-paper);font:600 13px/1.1 'Songti SC',serif;letter-spacing:.18em;color:var(--cr-paper);transform:rotate(3deg)}
+#desc{font:16px/1.8 var(--cr-body-font);max-width:54%;text-wrap:pretty}
+h2{font-size:16px;color:var(--cr-heading);letter-spacing:.1em}
+.section-title{gap:14px;justify-content:flex-start}
+.idx{font:italic 18px/1 Georgia,serif;color:var(--seal)}
+.hint,footer{color:var(--cr-secondary);font-size:12px}
+.palette{align-items:stretch;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:8px;margin-top:17px}
+.chip{text-align:left;min-width:0}
+.patch{display:block;height:87px;background:var(--paint);border-radius:5px;border:1px solid color-mix(in srgb,var(--cr-body) 12%,transparent);position:relative}
+.chip:hover .patch:after,.chip:focus-visible .patch:after{content:"复制";position:absolute;inset:0;display:grid;place-items:center;background:#0005;color:white;border-radius:inherit;font-size:13px}
+.chip strong{font:600 17px/1.7 var(--cr-body-font);margin-top:9px;display:block;letter-spacing:.1em}
+.chip small{font:12px/1.6 var(--mono);color:var(--cr-secondary)}
+.section{margin-top:34px;padding-top:27px;border-top:1px solid var(--cr-rule)}
+.specimen{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,5vw,68px);margin-top:23px}
+article{font:var(--cr-body-weight) var(--cr-body-size)/var(--cr-leading) var(--cr-body-font)}
+h3{width:fit-content;font:var(--cr-heading-weight) var(--cr-h3)/var(--cr-heading-leading) var(--cr-heading-font);color:var(--cr-heading);letter-spacing:var(--cr-heading-tracking);margin-bottom:10px;background:linear-gradient(179deg,transparent 4%,var(--cr-heading-mark) 12% 82%,transparent 96%) left bottom .13em /var(--cr-mark3) .38em no-repeat}
+article strong{font-weight:var(--cr-strong-weight);color:var(--cr-strong);background:linear-gradient(transparent 32%,var(--cr-strong-mark) 32% 91%,transparent 91%);text-decoration:underline var(--cr-strong-style) var(--cr-strong-wave);text-underline-offset:.19em}
+article p+p{margin-top:var(--cr-paragraph-gap)}
+article a{color:var(--cr-link);text-underline-offset:.2em}
+article code{font:.85em var(--cr-code-font);color:var(--cr-inline);padding:1px var(--cr-inline-padding);background:var(--cr-inline-bg);box-shadow:var(--cr-inline-shadow);border-radius:var(--cr-inline-radius)}
+blockquote{margin:18px 0 0;background:var(--cr-quote-bg);color:var(--cr-quote);border-radius:var(--cr-quote-radius);padding:var(--cr-quote-pad-y) var(--cr-quote-pad-x);font-size:.94em}
+.code{align-self:center;border-radius:var(--cr-code-radius);background:var(--cr-code-bg);color:var(--cr-code-fg);overflow:hidden;min-width:0}
+.codebar{height:37px;padding:0 16px;background:var(--cr-code-bar);font:11px var(--mono);letter-spacing:.08em;border-bottom:1px solid var(--cr-code-rule);color:var(--cr-code-lang)}
+.dots{width:11px;height:11px;border-radius:100%;background:var(--cr-red);box-shadow:19px 0 var(--cr-yellow),38px 0 var(--cr-green)}
+pre{margin:0;padding:16px var(--cr-code-inset) 18px;font:var(--cr-code-size)/var(--cr-code-leading) var(--cr-code-font);overflow:auto;tab-size:2}
+pre span{color:var(--ink)}
+.search,select{border:1px solid var(--cr-rule);border-radius:6px;padding:6px 10px;font-size:13px;min-height:36px}
+.search{gap:8px}.search input{width:200px;outline:none}.search:focus-within{border-color:var(--cr-link)}
+.search svg{width:16px;fill:none;stroke:var(--cr-secondary);stroke-width:1.6}
+input::placeholder{color:var(--cr-secondary)}
+.controls{gap:10px}
+#catalogue-table{margin-top:18px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;table-layout:fixed}
+th{background:var(--cr-table-head);color:var(--cr-table-title);padding:10px 14px;font-weight:500}
+td{padding:12px 14px;border-bottom:1px solid var(--cr-rule);vertical-align:middle;overflow-wrap:anywhere}
+tr:hover{background:var(--cr-row-hover)}
+td small{color:var(--cr-secondary);font-size:11px;display:block;margin-top:3px}
+td button,.mono{font:12px/1.65 var(--mono);text-align:left;overflow-wrap:anywhere;max-width:100%}
+td button:hover{text-decoration:underline}
+td i{display:inline-block;background:var(--paint);width:21px;height:21px;vertical-align:middle;border-radius:50%;margin-right:9px;border:1px solid var(--cr-rule)}
+td:nth-child(2) button{color:var(--cr-link)}
+#count{min-width:30px;color:var(--cr-secondary);font:13px var(--mono)}
+#empty{padding:20px 0}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:10px 18px;box-shadow:0 3px 20px #0002;border-radius:6px;background:var(--cr-heading);color:var(--cr-paper);max-width:90vw;overflow-wrap:anywhere}
+#toast:empty{display:none}
+footer{padding:18px 0}
+@media(max-width:820px){
+ .brand small{display:none}.specimen{grid-template-columns:1fr}.palette{grid-template-columns:repeat(4,1fr);row-gap:18px}
+ .patch{height:68px}.hero>svg{width:51%}#desc{max-width:62%}
+ .controls{flex-wrap:wrap}.heading:has(.controls){align-items:flex-start;gap:14px;flex-direction:column}
+}
+@media(max-width:600px){
+ header{flex-wrap:wrap;height:auto;padding:20px 0;gap:16px}.brand small{display:block}nav{width:100%;justify-content:space-between}
+ .hero{padding:24px 0 14px}.hero>svg{width:100%;height:auto;position:static;margin-top:10px}
+ #desc{max-width:none;font-size:14px}.english{font-size:18px}.chip small{font-size:10px}.chip strong{font-size:15px}
+ .hint{font-size:11px}.heading{gap:6px;flex-wrap:wrap}.section-title{gap:8px}
+ .controls{width:100%}.search{flex:1;min-width:130px}.search input{width:100%;min-width:0}
+ thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:14px 0;border-bottom:1px solid var(--cr-rule)}
+ td{padding:0;border:0}td:first-child{grid-column:1/-1;font-weight:600}td:first-child small{display:inline;margin-left:10px}
+ td:nth-child(2){grid-column:1/-1}td:nth-child(3):before{content:'浅色  '}td:nth-child(4):before{content:'深色  '}
+ td i{margin-right:4px;width:14px;height:14px}td button{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 5Q9 4 14 8Q19 4 26 5V23Q19 22 14 25Q9 22 2 23Z M14 8V25M5 10L11 11.5M5 14L11 15.5M23 10L17 11.5M23 14L17 15.5"/></svg>主题色谱<small>CODEX READER</small></div>
+  <nav><div class="switch" id="themes" aria-label="切换主题"></div><button id="mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z"/></svg><span>深色</span></button></nav>
+</header>
+<section class="hero">
+  <div class="english" id="en"></div>
+  <div class="title"><h1 id="zh"></h1><span class="seal">阅色</span></div>
+  <p id="desc"></p>
+  <svg viewBox="0 0 600 260" aria-hidden="true">
+    <defs>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ridge" x1="0" y1="0" x2=".05" y2="1"><stop stop-color="currentColor" stop-opacity=".56"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient>
+      <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+      <mask id="mist"><rect width="600" height="260" fill="url(#fade)"/></mask>
+      <filter id="rock" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".058 .1" numOctaves="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <path id="pine" d="M0 0l-1 -3 -7 1 6 -5 -4 1 5 -5 -3 1 4 -8 4 8 -3 -1 5 6 -4 -1 6 5 -7 -2V0Z"/>
+    </defs>
+    <g mask="url(#mist)">
+      <circle cx="386" cy="66" r="27" fill="var(--seal)" opacity=".82"/>
+      <g filter="url(#rock)">
+        <path fill="url(#far)" d="M-5 143Q58 121 98 111L142 91 158 95 176 82 201 100 226 84 241 86 259 66 276 72 300 47 323 59 359 96 381 109 400 91 422 94 478 58 550 126 608 92V168H-5Z"/>
+        <path fill="url(#far)" d="M-5 127L60 94 94 80 122 103 135 93 192 125 242 100 300 123 329 109 344 109 360 101 406 124 438 109 464 115 532 60 556 71 609 67V166H-5Z"/>
+        <path fill="url(#ridge)" d="M-5 144L54 123 86 114 99 113 127 91 140 94 155 85 175 99 183 98 208 120 223 121 245 136 276 150 323 156 263 161H-5Z"/>
+        <path fill="url(#ridge)" d="M236 173L299 148 318 150 361 127 379 131 401 121 436 117 468 86 482 89 519 52 532 60 548 46 575 73 606 81 607 178Z"/>
+        <path fill="url(#ridge)" d="M329 180L389 162 420 147 446 147 487 121 501 123 538 92 578 110 605 87V193Z"/>
+      </g>
+      <g fill="var(--cr-heading)" opacity=".77">
+        <path d="M0 179Q50 175 99 159L143 157 175 169 194 169 231 178Z"/>
+        <g transform="translate(125 158)"><use href="#pine" transform="translate(-24 3) scale(.8)"/><use href="#pine" transform="translate(-11) scale(1.2 1.55)"/><use href="#pine" transform="scale(.8 1.2)"/><use href="#pine" transform="translate(11 1) scale(.7)"/><use href="#pine" transform="translate(25 4) scale(1.15 1.3)"/><use href="#pine" transform="translate(40 8) scale(.75)"/></g>
+        <path d="M365 197L406 193 454 180 484 178 522 155 542 157 604 147V205Z"/>
+        <g transform="translate(486 179)"><use href="#pine" transform="translate(-36 3) scale(.7)"/><use href="#pine" transform="translate(-21 0) scale(1.4 1.8)"/><use href="#pine" transform="translate(-8) scale(.75 1.2)"/><use href="#pine" transform="translate(6 -4) scale(1.2)"/><use href="#pine" transform="translate(18 -11) scale(.7)"/><use href="#pine" transform="translate(36 -18) scale(1.4 1.7)"/><use href="#pine" transform="translate(51 -20) scale(1.3 2.6)"/><use href="#pine" transform="translate(68 -22) scale(1.45 2)"/></g>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1" opacity=".35">
+        <path d="M12 185H189m-64 4h112m-164 7h93m60-14h77m-113 22h64m20 14h117m-140 5h123m-80 6h44m21 7h34m7-33h119m-63 7h157m-71 6h32m-380-2h35m240-42h20"/>
+      </g>
+      <g fill="var(--cr-heading)">
+        <path d="M244 209Q273 214 315 208L306 214H254Z M270 210Q274 195 285 198L294 201 298 210Z"/>
+        <path stroke="var(--cr-heading)" fill="none" stroke-linecap="round" stroke-width="1.4" d="M260 209l4 -10 5 5m-18 -12l22 20M189 53q7 -2 12 4 1 -5 8 -7m7 -13q5 0 8 3 3 -5 7 -5m-2 28q4 -1 7 2 2 -3 5 -3"/>
+        <path d="M258 199l6 -5 6 4Z"/>
+      </g>
+    </g>
+  </svg>
+</section>
+<div class="heading">
+  <div class="section-title"><span class="idx">01</span><h2>基础色</h2></div>
+  <span class="hint">点击色块复制色值</span>
+</div>
+<div id="palette" class="palette"></div>
+<section class="section">
+  <div class="heading">
+    <div class="section-title"><span class="idx">02</span><h2>阅读样张</h2></div>
+    <span id="metrics" class="hint"></span>
+  </div>
+  <div class="specimen">
+    <article><h3>小舟过石桥</h3>
+      <p>雨停时，河面起了薄雾。船家收了篷，<strong>一川新绿</strong>从桥洞里慢慢展开。沿岸的屋檐还在滴水。</p>
+      <p>在<a href="#catalogue">渡口手记</a>里，今天的水位记作 <code>1.28 m</code>。</p>
+      <blockquote>傍晚归来，青山只剩一笔，灯火却多了几家。</blockquote>
+    </article>
+    <div class="code"><div class="codebar"><i class="dots"></i>TYPESCRIPT</div>
+<pre><span data-k="comment">// 石桥下的水位</span>
+<span data-k="key">type</span> <span data-k="type">Reading</span> = { <span data-k="property">tide</span>: <span data-k="type">number</span> }
+
+<span data-k="key">const</span> <span data-k="variable">river</span>: <span data-k="type">Reading</span> = { <span data-k="property">tide</span>: <span data-k="number">1.28</span> }
+<span data-k="key">const</span> <span data-k="variable">unit</span> = <span data-k="string">"m"</span>
+
+<span data-k="key">if</span> (<span data-k="regexp">/^m$/</span>.<span data-k="call">test</span>(<span data-k="variable">unit</span>)) {
+  <span data-k="call">report</span>(<span data-k="variable">river</span>.<span data-k="property">tide</span>, <span data-k="variable">unit</span>)
+}</pre>
+    </div>
+  </div>
+</section>
+<section class="section" id="catalogue">
+  <div class="heading">
+    <div class="section-title"><span class="idx">03</span><h2>变量索引</h2><span id="count"></span></div>
+    <div class="controls"><select id="group" aria-label="筛选分组"><option value="">全部分组</option></select><label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" placeholder="搜索用途、变量或色值" aria-label="搜索变量"></label></div>
+  </div>
+  <div id="catalogue-table">
+    <table><thead><tr><th>用途</th><th>变量路径与 CSS 名称</th><th>浅色</th><th>深色</th></tr></thead><tbody id="rows"></tbody></table>
+    <p hidden id="empty">没有匹配的变量，试试其他关键词。</p>
+  </div>
+</section>
+<footer><span>Codex Reader　/　Theme v1</span><span class="hint">点击路径、变量名或数值即可复制</span></footer>
+<div id="toast" role="status"></div>
+</main>
+<script id="data" type="application/json"><!-- DATA --></script>
+<script>
+const by=id=>document.getElementById(id)
+const {themes,tokens,groups}=JSON.parse(by('data').textContent)
+const root=document.documentElement
+let theme=themes.find(t=>t.id==='misty-jiangnan')||themes[0],mode='light',timer
+function el(tag,text){
+  const node=document.createElement(tag)
+  if(text!==undefined)node.textContent=text
+  return node
+}
+async function copy(value){
+  try{await navigator.clipboard.writeText(value);by('toast').textContent='已复制  '+value}
+  catch{window.prompt('复制此值',value);return}
+  clearTimeout(timer)
+  timer=setTimeout(()=>by('toast').textContent='',1500)
+}
+function copyButton(value){
+  const button=el('button',value)
+  button.title='复制 '+value
+  button.onclick=()=>copy(value)
+  return button
+}
+function list(){
+  const query=by('query').value.trim().toLowerCase(),group=by('group').value
+  const rows=document.createDocumentFragment()
+  for(const [key,t] of Object.entries(tokens)){
+    const path=t.group+'.'+key,css='--cr-'+key
+    if(group&&group!==t.group)continue
+    if(![path,css,t.label,groups[t.group],theme.light[key],theme.dark[key]].join(' ').toLowerCase().includes(query))continue
+    const row=el('tr'),name=el('td',t.label),variable=el('td')
+    name.append(el('small',groups[t.group]))
+    const code=el('small')
+    code.append(copyButton(css))
+    variable.append(copyButton(path),code)
+    row.append(name,variable)
+    for(const m of ['light','dark']){
+      const val=theme[m][key],cell=el('td'),btn=copyButton(val)
+      if(t.kind==='color'){
+        const chip=el('i')
+        chip.style.setProperty('--paint',val)
+        btn.prepend(chip)
+      }
+      cell.append(btn)
+      row.append(cell)
+    }
+    rows.append(row)
+  }
+  by('count').textContent=rows.childElementCount+' / '+Object.keys(tokens).length
+  by('empty').hidden=rows.childElementCount>0
+  by('rows').replaceChildren(rows)
+}
+function render(){
+  root.style.colorScheme=mode
+  const styles=theme[mode]
+  for(const [k,v] of Object.entries(styles))root.style.setProperty('--cr-'+k,v)
+  root.style.setProperty('--seal',theme.palette.seal?.[mode]||styles.link)
+  by('mode').querySelector('span').textContent=mode==='light'?'深色':'浅色'
+  by('mode').querySelector('path').setAttribute('d',mode==='light'
+    ?'M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z'
+    :'M17 12a5 5 0 1 0 -10 0a5 5 0 0 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4 -1.4m11.2 -11.2L19 5')
+  for(const button of by('themes').children)button.setAttribute('aria-pressed',button.dataset.id===theme.id?'true':'false')
+  for(const [id,key] of [['zh','zh'],['en','en'],['desc','description']])by(id).textContent=theme[key]
+  by('metrics').textContent=styles['body-font'].split(',')[0].replaceAll('"','')+'　'+styles['body-size']+'　/　'+styles.leading+' 倍行高'
+  by('palette').replaceChildren()
+  by('palette').style.setProperty('--count',Math.min(8,Object.keys(theme.palette).length))
+  for(const [name,swatch] of Object.entries(theme.palette)){
+    const value=swatch[mode].toUpperCase()
+    const button=copyButton(value)
+    button.className='chip'
+    button.title='palette.'+name+' · 复制 '+value
+    button.style.setProperty('--paint',value)
+    const patch=el('span')
+    patch.className='patch'
+    button.replaceChildren(patch,el('strong',swatch.name),el('small',value))
+    by('palette').append(button)
+  }
+  list()
+}
+for(const t of themes){
+  const button=el('button',t.zh)
+  button.dataset.id=t.id
+  button.onclick=()=>{theme=t;render()}
+  by('themes').append(button)
+}
+for(const [id,title] of Object.entries(groups))by('group').append(new Option(title,id))
+for(const span of document.querySelectorAll('[data-k]'))span.style.setProperty('--ink','var(--cr-'+span.dataset.k+')')
+by('group').onchange=list
+by('query').oninput=list
+by('mode').onclick=()=>{mode=mode==='light'?'dark':'light';render()}
+render()
+</script>
+</body>
+</html>
