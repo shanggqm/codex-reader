@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Codex Reader — 给 Codex 的 Markdown 换一套书页排版</title>
-  <meta name="description" content="为 macOS 上的 Codex 桌面端添加 Markdown 阅读模式。对比原生预览，试读烟雨江南和如沐春风，了解安装与切换方法。">
+  <title>AI Reader — Codex 和 Antigravity 的 Markdown 阅读主题</title>
+  <meta name="description" content="为 macOS 上的 Codex 和 Antigravity 独立客户端添加 Markdown 阅读模式。对比原生预览，试读烟雨江南和如沐春风，了解安装与切换方法。">
   <link rel="stylesheet" href="page.css">
 </head>
 <body id="top">
@@ -22,7 +22,7 @@
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
 </svg>
 <header class="wrap">
-  <a href="#top" class="brand"><svg><use href="#mark"/></svg>Codex Reader</a>
+  <a href="#top" class="brand"><svg><use href="#mark"/></svg>AI Reader</a>
   <nav aria-label="导航">
     <a href="#compare">排版对比</a><a href="#how">实现原理</a><a href="#themes">内置主题</a>
     <a href="#install">安装指南 <svg class="icon"><use href="#upRight"/></svg></a>
@@ -32,10 +32,10 @@
   <section class="hero wrap">
     <div class="intro">
       <div class="eyebrow">Markdown 阅读模式 <span> / </span> macOS</div>
-      <h1>读份文档，<br>还得切出 <span>Codex</span><em>？</em></h1>
-      <p>标题紧挨正文，连加粗的重点都得逐行找。<br>用 Codex Reader 给原生预览换一套书页排版。</p>
+      <h1>两个客户端，<br>同一套<span>阅读主题</span>。</h1>
+      <p>在 Codex 和 Antigravity 里直接读 Markdown。<br>用同一个编辑器调字体、配色和行距。</p>
       <div class="actions">
-        <a href="#install" class="primary"><svg class="icon"><use href="#term"/></svg>安装 Codex Reader</a>
+        <a href="#install" class="primary"><svg class="icon"><use href="#term"/></svg>安装 AI Reader</a>
         <a href="#compare">看排版对比 <svg class="icon"><use href="#down"/></svg></a>
       </div>
     </div>
@@ -45,7 +45,7 @@
     <div class="spread" data-view="1">
       <div class="spread-title">
         <button type="button" data-side="0"><span class="dot"></span>Codex 原生预览</button>
-        <button type="button" data-side="1"><span class="dot"></span>Codex Reader <span class="edition">烟雨江南</span></button>
+        <button type="button" data-side="1"><span class="dot"></span>AI Reader <span class="edition">烟雨江南</span></button>
       </div>
       <div class="proofs">
         <button class="proof" data-image="0" aria-label="放大原生预览"><img src="0.png" alt="离线优先的同步设计，原生预览"><svg class="icon"><use href="#zoom"/></svg></button>
@@ -60,8 +60,8 @@
     <div class="wrap method">
       <div>
         <h2>不动原应用，<br>怎么改排版？</h2>
-        <p>Codex 官方不支持给 Markdown 预览装主题。我们逆向分析了桌面端的前端源码，弄清了标题、表格和代码块是怎么渲染的。</p>
-        <p>这个无侵入的 Hack 只在用 <code>cmr</code> 启动时生效。它通过本地调试管道加载样式和高亮脚本，保留原应用包、文档和聊天样式。</p>
+        <p>两个客户端共用一份主题。Codex 的文件预览使用专用排版和代码高亮，Antigravity 保留原生表格、选区评论与代码着色。</p>
+        <p>阅读模式只在用 <code>cmr</code> 启动时生效。它通过本地管道加载预览样式，不开放调试端口，保留原应用包、文档和聊天样式。</p>
       </div>
       <figure class="drawing">
         <svg viewBox="0 0 540 255" role="img" aria-label="把排版层叠加到原生预览上，原应用保持不变" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" fill="none">
@@ -109,7 +109,7 @@
   <section id="install" class="wrap">
     <div class="install-head">
       <h2>安装阅读模式</h2>
-      <p>适用于 macOS 上的 Codex 桌面端。<br>请先准备好 Node.js 20+ 和 npm。</p>
+      <p>支持 macOS 上的 Codex 和 Antigravity 独立客户端。<br>请先准备好 Node.js 20+ 和 npm。</p>
     </div>
     <div class="instructions">
       <div class="tabs" aria-label="安装方式" role="group">
@@ -117,21 +117,22 @@
       </div>
       <ol class="steps">
         <li>在 Mac 的「终端」里运行<pre><code>npm install -g @easyuseai/codex-md-reader@latest</code><button aria-label="复制安装命令" data-copy><svg class="icon"><use href="#copy"/></svg></button></pre></li>
-        <li>保存工作，回到 Codex，按 <kbd>⌘</kbd> <kbd>Q</kbd> 手动完全退出。</li>
+        <li>保存工作，回到目标客户端，按 <kbd>⌘</kbd> <kbd>Q</kbd> 手动完全退出。</li>
         <li>回到「终端」，用「如沐春风」启动 Codex<pre><code>cmr 2</code><button aria-label="复制启动命令" data-copy><svg class="icon"><use href="#copy"/></svg></button></pre></li>
+        <li>使用 Antigravity 独立客户端时，改用<pre><code>cmr antigravity 2</code><button aria-label="复制 Antigravity 启动命令" data-copy><svg class="icon"><use href="#copy"/></svg></button></pre></li>
       </ol>
       <div class="prompt" hidden>
         <p></p><blockquote></blockquote>
         <button class="primary" data-copy><svg class="icon"><use href="#copy"/></svg>复制提示词</button>
       </div>
-      <p class="notice">Codex Reader 是第三方工具。调试管道有权访问窗口内容，请只运行可信来源的包。</p>
-      <details open><summary>下次怎么打开？</summary><p>启动后，在 Codex 中打开任意 .md 文件。下次在终端输入 <code>cmr</code>，就能沿用上次的主题。输入 <code>cmr list</code> 查看所有可用主题。</p></details>
+      <p class="notice">AI Reader 是第三方工具。调试管道有权访问窗口内容，请只运行可信来源的包。</p>
+      <details open><summary>下次怎么打开？</summary><p>用 <code>cmr</code> 打开 Codex，或用 <code>cmr antigravity</code> 打开 Antigravity。两端沿用同一份主题，可运行 <code>cmr editor</code> 编辑。输入 <code>cmr list</code> 查看所有可用主题。</p></details>
       <details><summary>怎么恢复原来的排版？</summary><p>按 ⌘Q 完全退出阅读模式，从原应用图标启动即可。如果要卸载，退出后依次执行 <code>cmr uninstall</code> 和 <code>npm uninstall -g @easyuseai/codex-md-reader</code>。</p></details>
-      <details><summary>装好了，预览却没变化？</summary><p>先用 <code>cmr status</code> 检查运行状态。如果已从原图标启动，请完全退出后再运行 <code>cmr 2</code>。客户端更新可能影响兼容性，可用 <code>cmr test 2</code> 检查示例预览。</p></details>
+      <details><summary>装好了，预览却没变化？</summary><p>先用 <code>cmr status</code> 检查运行状态。如果已从原图标启动，请完全退出目标客户端后再用阅读入口启动。客户端更新可能影响兼容性，可用 <code>cmr test codex</code> 或 <code>cmr test antigravity</code> 检查示例预览。</p></details>
     </div>
   </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>Codex Reader</a><a href="#top">回到顶部 <svg class="icon"><use href="#down"/></svg></a></footer>
+<footer class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>AI Reader</a><a href="#top">回到顶部 <svg class="icon"><use href="#down"/></svg></a></footer>
 <dialog aria-label="完整排版对比">
   <div class="viewer-head"><button>原生预览</button><button>烟雨江南</button><button>如沐春风</button><button aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></div>
   <div class="viewer-body"><img alt=""></div>

@@ -1,28 +1,44 @@
 import fs from 'node:fs'
+import {fileURLToPath} from 'node:url'
 import {spawn} from 'node:child_process'
 import {tmpdir,homedir} from 'node:os'
 import {setTimeout as sleep} from 'node:timers/promises'
-import {findApp,appRunning} from './app.mjs'
-const {exe}=findApp()
-const test=process.argv[2]==='--test'
+import {findApp,appRunning,clients} from './app.mjs'
+const ag=process.argv[2]==='--antigravity'
+const client=ag?clients.antigravity:clients.codex
+const adapter=ag?await import('./antigravity.mjs'):null
+const {exe}=findApp(undefined,client)
+const args=process.argv.slice(ag?3:2)
+const test=args[0]==='--test'
 // Test a theme in a temporary profile without replacing the active reader.css.
-const testCss=test&&process.argv[3]?(await import('./theme.mjs')).compile(process.argv[3]):null
+const testCss=test&&args[1]?(await import('./theme.mjs')).compile(args[1]):null
 const dir=test?fs.mkdtempSync(tmpdir()+'/reader-'):null
 const css=new URL('./reader.css',import.meta.url)
 if(testCss===null)fs.accessSync(css)
 const readLocal=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8')
-const library=readLocal('./node_modules/@highlightjs/cdn-assets/highlight.min.js')
+const library=ag?null:readLocal('./node_modules/@highlightjs/cdn-assets/highlight.min.js')
 if(!test&&appRunning(exe)){
- console.error('Codex 正在运行，请先用 ⌘Q 完全退出，再启动阅读模式。');process.exit(1)
+ console.error(client.name+' 正在运行，请先用 ⌘Q 完全退出，再启动阅读模式。');process.exit(1)
 }
 const env={...process.env}
 for(const k of Object.keys(env))if(k.startsWith('CODEX_'))delete env[k]
-if(test)env.CODEX_HOME=dir+'/home'
-// The isolated test window can be occluded on macOS. Its real animation frames
-// must keep running for the mount/unmount assertions and the preview renderer.
-const testArgs=test?['--user-data-dir='+dir+'/profile','--disable-backgrounding-occluded-windows',
-  '--disable-renderer-backgrounding','--disable-background-timer-throttling']:[]
-const app=spawn(exe,['--remote-debugging-pipe',...testArgs],{env,cwd:homedir(),stdio:['ignore','ignore','ignore','pipe','pipe']})
+delete env.ANTIGRAVITY_READER_APP
+if(test&&ag){
+ env.HOME=dir+'/home'
+ env.TMPDIR=dir+'/'
+ fs.mkdirSync(env.HOME)
+}else if(test)env.CODEX_HOME=dir+'/home'
+// Only the helper constructs Chromium switches. Never retry via TCP or direct spawn.
+const helper=fileURLToPath(new URL('./reader-spawn',import.meta.url))
+const app=spawn(helper,dir?[exe,'--user-data-dir='+dir+'/profile']:[exe],{
+ env,cwd:homedir(),stdio:['ignore','ignore','inherit','pipe','pipe']
+})
+let stopping=false,loaded=false,waitingForLogin=false
+function stop(){
+ stopping=true
+ app.kill()
+}
+for(const signal of ['SIGTERM','SIGINT','SIGHUP'])process.once(signal,stop)
 let seq=0,buf='',waiting=new Map()
 function call(method,params={},sessionId){
  return new Promise((resolve,reject)=>{
@@ -41,9 +57,17 @@ app.stdio[4].setEncoding('utf8').on('data',chunk=>{
  }
 })
 app.stdio[3].on('error',()=>{})
-app.on('error',error=>{console.error('启动失败',error.message);process.exitCode=1})
-app.on('exit',()=>{
+app.stdio[4].on('error',error=>console.error('读取调试管道失败',error.message))
+app.on('error',error=>{
+ console.error('启动失败：无法运行原生助手，请重新安装 Reader。源码用户请运行 npm run build。',error.message)
+ process.exitCode=1
+})
+app.on('close',(code,signal)=>{
  if(dir)fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})
+ if(!stopping&&(code!==0||!loaded)){
+   console.error('启动失败或客户端异常退出',signal||code)
+   process.exitCode=1
+ }
  process.exit(process.exitCode||0)
 })
 const sessions=new Map()
@@ -54,11 +78,16 @@ async function evaluate(sessionId,expression){
 }
 async function apply(){
  const style=testCss??fs.readFileSync(css,'utf8')
- const helper=readLocal('./highlight.js')
+ const helper=ag?null:readLocal('./highlight.js')
  const {targetInfos}=await call('Target.getTargets')
  for(const id of sessions.keys())if(!targetInfos.some(t=>t.targetId===id))sessions.delete(id)
  for(const t of targetInfos){
- if(t.type!=='page'||!/^app:\/\/-\/index\.html(?:[?#]|$)/.test(t.url))continue
+ if(ag&&!test&&!waitingForLogin&&adapter.mainPage(t,true)&&new URL(t.url).pathname==='/onboarding'){
+   waitingForLogin=true
+   console.log('等待登录 Antigravity')
+ }
+ const eligible=ag?adapter.mainPage(t,test):t.type==='page'&&/^app:\/\/-\/index\.html(?:[?#]|$)/.test(t.url)
+ if(!eligible)continue
  const id=t.targetId
  try{
  let entry=sessions.get(id)
@@ -67,6 +96,12 @@ async function apply(){
  sessions.set(id,entry={sessionId})
  }
  const sid=entry.sessionId
+ if(ag){
+   if(!await adapter.applyPreview(evaluate,sid,t,style,entry,test))continue
+   loaded=true
+   console.log('已加载 reader.css · Antigravity')
+   return sid
+ }
  const ready=await evaluate(sid,'!!document.getElementById("local-codex-reader") && typeof window.__readerStop==="function"')
  if(ready&&entry.css===style&&entry.helper===helper)continue
  const ok=await evaluate(sid,`(()=>{
@@ -82,6 +117,7 @@ async function apply(){
  await evaluate(sid,'(()=>{\n'+library+'\n'+helper+'\ninstallReader(hljs)})()')
  entry.helper=helper
  entry.css=style
+ loaded=true
  console.log('已加载 reader.css，修改并保存即可刷新。')
  return sid
  }catch(e){const prev=sessions.get(id);sessions.delete(id);if(prev)await call('Target.detachFromTarget',{sessionId:prev.sessionId}).catch(()=>{});throw e}
@@ -91,7 +127,10 @@ if(test){
  try{
  let sid
  for(let i=0;i<30&&!sid;i++){await sleep(500);sid=await apply()}
- if(!sid)throw Error('未找到窗口')
+ if(!sid)throw Error('未找到 '+client.name+' 窗口')
+ if(ag){
+   await evaluate(sid,'('+adapter.checkPreview.toString()+')()')
+ }else{
  const result=await evaluate(sid,`(async()=>{
  if(typeof window.__readerStats!=='function')throw Error('未加载阅读模式状态检查')
  // Let MutationObserver queue discovery and paint first. A new root can
@@ -213,6 +252,11 @@ if(test){
    row.firstElementChild.className='file-editor-heading file-editor-heading-'+Math.min(4,i)
    const text='#'.repeat(i)+' 标题'
    row.cmTile={posAtStart:0,root:{view:{state:{doc:{length:text.length,lineAt:()=>({text})}}}}}
+   if(i===2||i===3){
+     const headings=['## 第一节','~~~','## 代码','~~~','## 第二节','### 子节']
+     const doc={length:100,lineAt:()=>({number:i+3}),line:n=>({text:headings[n-1]})}
+     row.cmTile={posAtStart:0,root:{view:{state:{doc}}}}
+   }
    first.parentElement.append(row)
  }
  document.body.append(wrap)
@@ -478,6 +522,17 @@ if(test){
     font(getComputedStyle(smallHeading).fontFamily)!==font(setting('heading-font'))||
     getComputedStyle(codeLine).fontSize!==setting('code-size')||
     getComputedStyle(table).borderTopLeftRadius!==setting('table-radius'))throw Error('主题字体、字号或圆角不匹配')
+ const motif=setting('motif')
+ if(motif&&motif!=='plain'){
+   const rows=[...sample.querySelectorAll('.file-editor-heading')].map(el=>el.parentElement)
+   const icon=getComputedStyle(rows[0],'::after')
+   if(!icon.maskImage.startsWith('url(')||icon.content==='none'||rows.some(row=>getComputedStyle(row).borderLeftWidth!=='0px'))
+     throw Error('标题装饰检查失败 '+motif)
+   if(['seal','orbit','snow'].includes(motif)&&
+     (getComputedStyle(rows[1]).getPropertyValue('--reader-chapter').trim()!=='2'||
+      getComputedStyle(rows[2]).getPropertyValue('--reader-sub').trim()!=='1'))
+     throw Error('章节编号与文档不一致')
+ }
  const report={before:withoutTheme(read),after:read(),shades,emphasis,syntax,codeColors:Object.keys(swatches).length,lineStep,paragraphStep,autoTable,scrollTable,marks,headings,code:bg('.cm-markdown-code-line-first + div')===token('code-bg')}
 
  // Exercise chat updates both alongside the editor and with all files closed.
@@ -574,13 +629,14 @@ if(test){
  if(!result.syntax||!result.code)throw Error('代码检查失败')
  if(result.shades.some(({same,valid})=>!same||!valid))throw Error('预览配色或聊天隔离检查失败')
  if(String(result.after[1])!==String(result.before[1]))throw Error('样式检查失败')
- if(process.argv[4]==='--perf'){
+ if(args[2]==='--perf'){
    const {testSwitches}=await import('./reader-perf.mjs')
    await testSwitches(expression=>evaluate(sid,expression),library,readLocal('./highlight.js'))
  }
+ }
  console.log('测试通过')
  }catch(e){console.error(e.message);process.exitCode=1}
- finally{app.kill()}
+ finally{stop()}
 }else{
  let ready=false
  for(;;){

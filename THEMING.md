@@ -1,8 +1,38 @@
-# Codex Reader 主题规范 · v1
+# AI Reader 主题规范 · v1
+
+Codex 和 Antigravity 独立客户端共用同一份主题 JSON。Antigravity 保留原生代码着色、表格操作和选区评论，CodeMirror 专用的高亮与装饰仅用于 Codex。
 
 一份主题是一个 UTF-8 JSON 文件。先选六个基础色，再覆盖需要区别处理的组件。主题使用相同的 Markdown 预览结构、滚动处理与高亮逻辑。
 
 [交互色谱](./swatches.html)　·　[JSON Schema](./theme.schema.json)　·　[设计变量字典](./design-tokens.mjs)　·　[如沐春风](./themes/spring-breeze.json)　·　[烟雨江南](./themes/misty-jiangnan.json)
+
+## 可视化编辑
+
+在仓库根目录安装依赖后，运行 `npm run editor`，默认进入「探索主题」。也可以指定起始主题和端口，直接进入「精细编辑」。
+
+```sh
+node theme.mjs editor spring-breeze --port 4177 --no-open
+cmr editor 1
+cmr theme editor misty-jiangnan
+```
+
+第一行编辑源码目录，后两行用于已安装的阅读器。`--no-open` 只打印网址，`--port 0` 自动选择空闲端口。服务仅监听 `127.0.0.1`，结束后按 Ctrl+C。
+
+### 抽取和试读
+
+点文件名替换试读文稿，或把 Markdown 拖到窗口中。按空格抽取下一组，左右方向键翻阅最近的组合。卡片展示缩小的节选，点卡片进入完整试读。上下滚动后切到另一张，会尽量保持在同一段落。按 Esc 返回。
+
+「主题收藏」提供 24 种排版原型。抽取新主题时，规则会综合长文、代码比例、表格列数等特征调整字号、间距与留白。每个主题同时包含浅色与深色版本。试读页可以查看颜色对比度报告，已检查的文字与背景组合以 4.5 ∶ 1 为目标。手动编辑或锁定的自定义颜色可能低于目标。
+
+「相似主题」可锁定配色、排版、代码中的一到两项。「融合主题」为每项提供独立滑杆，最左取第一套，最右取第二套。调整后的结果可以直接导出成 v1 JSON。点击「使用主题」会写入主题目录并更新 `reader.css`。
+
+### 精细编辑
+
+1. 点击左上角插画选择已有主题，或新建一套使用当前六个基础色和默认变量的主题。可以从 JSON 导入。
+2. 「配色」里选定色样，切换太阳与月亮，分别调整浅色和深色。用取色器、HEX、RGB 或灵感色库选择颜色。点击色名可改名。生成配色会一起更新六个基础色的明暗值，其他色样与覆盖项会保留。
+3. 在「排版」与「组件」中点击色块，可以指定独立颜色、引用另一项或混色。混色可分别设置两种外观的比例。恢复单项默认值会删除对应覆盖。撤销、重做和还原按钮仅作用于主题。
+4. 拖入自己的 Markdown 或进入「编辑」替换样稿。点准星再点文稿元素，可直接打开对应控件。预览和编译使用同一套变量解析逻辑。浏览器支持常见 Markdown、提示块、公式、语法高亮、基础流程图和饼图。原始 HTML 按文本显示，远程图片显示替代文字，复杂 Mermaid 语法回退为源码。
+5. 保存时可以修改名称、ID 和说明。内置主题请另存为新 ID。保存和导出会校验配置，只有勾选应用选项才会更新 `reader.css`。需要同步静态色谱时，另行运行 `node theme.mjs build` 或 `cmr theme build`。
 
 ## 做一套新主题
 
@@ -91,8 +121,8 @@ node theme.mjs use river-moon
 | `text` | paper、heading、body、list、strike、marker | 先处理纸面与文字的明暗关系 |
 | `links` | link、local、anchor、mail、hover | 普通链接与文件链接可分开设置 |
 | `typography` | body-font、body-size、body-weight、leading、paragraph-gap、page-padding | 换段留白加在行高之外，两侧留白至少 30px |
-| `headings` | heading-font、heading-tracking、heading-mark、h1…h6、pad1…pad6、mark1…mark6 | 六级字号、上下内边距和底纹长度可分别控制 |
-| `emphasis` | strong、strong-weight、strong-wave、strong-style、strong-mark | 下划线可用 wavy、dotted、solid、dashed、double |
+| `headings` | motif、heading-font、heading-tracking、heading-mark、h1…h6、pad1…pad6、mark1…mark6 | 六级字号、上下内边距和底纹长度可分别控制 |
+| `emphasis` | highlight、strong、strong-weight、strong-wave、strong-style、strong-mark | 下划线可用 wavy、dotted、solid、dashed、double |
 | `quote` | quote、quote-bg、quote-radius、quote-pad-x、quote-pad-y | 普通引用和分类提示共用留白和圆角 |
 | `alerts` | note、tip、important、warning、caution 各有 -bg 与 -icon | 同时检查文字和图标在各自底色上的辨识度 |
 | `inline` | inline、inline-bg、inline-shadow、inline-padding | 行内代码单侧至少留 4px |
@@ -101,6 +131,10 @@ node theme.mjs use river-moon
 | `syntax` | key、string、call、number、comment、variable、type、property、regexp | 九种语法色，均以代码底色为参照 |
 | `math` | math-inline、math-display、math-weight、math-stroke | 公式保留 KaTeX 字形 |
 | `diagram` | diagram-ink、diagram-edge、diagram-radius 与五组图例色 | blue、mint、gold、lilac、coral 分别提供图例、-wash 节点底色和 -line 描边 |
+
+`headings.motif` 可选 `plain`（默认）、`seal`（朱印）、`pine`（山松）、`orbit`（星轨）、`snow`（雪晶）或 `blossom`（海棠）。它联动标题、引用、强调和表格线，编辑器可在「六级标题」中切换。配色、字号和留白仍由各组变量控制。`emphasis.highlight` 控制标记底色。装饰由阅读器绘制，主题只保存枚举值。
+
+内置主题的固定顺序由 `design-tokens.mjs` 中的 `bundledThemes` 管理。增加内置主题时同步更新 `package.json` 文件清单、预览测试及使用说明。发行包中保留七套内置主题，江月只作源码示例。
 
 字号、间距和圆角使用整数，编译为 px。标题 `pad1` 到 `pad6` 为 [上, 下]，表格 `table-padding` 为 [上下, 左右]。行高填倍数，字重填 100 到 900 的整百数，底纹长度和混色比例填 0 到 100 的整数。标题字距与公式描边以 em 为单位。阴影对象的 `y`、`blur` 以 px 为单位，`light`、`dark` 为不透明度百分数。字体填按优先级排列的名称数组，建议以通用字体族结尾。字体由本机提供。
 

@@ -2,15 +2,25 @@
 
 ## 从源码运行
 
-项目目录使用 Node.js 20 或更高版本。运行 `npm ci --ignore-scripts` 安装依赖，再运行 `node theme.mjs build` 和 `node theme.mjs use misty-jiangnan` 生成样式。完全退出客户端后双击 `Codex阅读模式.command`。源码模式和分发版各自记录主题，选择一个入口使用。源码启动日志位于 `~/Library/Logs/codex-reader.log`。
+源码构建需要 Node.js 20 或更高版本和 Xcode Command Line Tools。运行 `npm ci --ignore-scripts` 安装依赖，再运行 `npm run build` 和 `node theme.mjs use misty-jiangnan` 生成样式。完全退出客户端后双击 `Codex阅读模式.command`。源码模式和分发版各自记录主题，选择一个入口使用。源码启动日志位于 `~/Library/Logs/codex-reader.log`。
 
-运行 `npm run test:preview` 可用独立临时配置验证两套主题的管道和示例 DOM 样式。客户端升级可能改变预览容器，届时需要调整 CSS。
+`build-native.sh` 编译并临时签名 arm64 和 x86_64 通用助手。运行测试、构建或打包时会重新生成它。发行包已包含二进制文件，无需在安装时编译。
+
+`launch.mjs` 将调试管道作为文件描述符 3 和 4 传给 `reader-spawn.c`。助手动态查找 macOS 非公开接口 `responsibility_spawnattrs_setdisclaim` 和 `responsibility_get_pid_responsible_for_pid`，暂停启动并在恢复前验证责任 PID。系统升级后若接口不可用或验证失败，启动会中止。保留这一检查，避免回退到普通子进程或 TCP 调试。
+
+运行 `npm run test:preview` 可用独立临时配置验证七套主题的管道和示例 DOM 样式。客户端升级可能改变预览容器，届时需要调整 CSS。
 
 CodeMirror Markdown 预览中的围栏代码块使用本地 Highlight.js 常用语言包。标注 bash、js、python 等语言可启用语法高亮。未标注、纯文本和未支持的语言保留深色底与浅色字。使用浏览器 Custom Highlight API 着色，无需修改编辑器文本。迁移目录时可运行 npm ci --ignore-scripts 安装锁定的依赖。
 
+## 客户端适配
+
+`app.mjs` 用 Bundle ID 区分 `com.openai.codex` 和 `com.google.antigravity`。为兼容 codexU，Codex 的进程命令仍以 `launch.mjs` 结尾。Antigravity 的命令末尾带 `--antigravity`。每个进程持有自己的管道和日志，只共享主题目录和原子替换的 `reader.css`。
+
+`antigravity.mjs` 会校验本地客户端来源，支持路由页面和同源子窗口，并把共享变量嵌套到 `antigravity.css`。样式可以在文件预览挂载前写入，选择器仍限定在文档容器内。运行 `node launch.mjs --antigravity --test pine-dew` 使用隔离 HOME 和临时用户配置测试样本文档。登录后的验收还需检查文件预览、表格菜单、选区评论、聊天隔离和重新打开文件。
+
 ## 源码目录的主题管理
 
-可在[主题色谱](./swatches.html)预览两套外观，点击色块复制 HEX 值，或搜索变量名。色谱是独立网页。主题切换通过终端完成，星号标出当前启用的主题。
+可在[主题色谱](./swatches.html)预览七套内置主题及江月示例，点击色块复制 HEX 值，或搜索变量名。色谱是独立网页。主题切换通过终端完成，星号标出当前启用的主题。
 
 | 主题 | 特点 | 切换命令 |
 | --- | --- | --- |
@@ -23,6 +33,8 @@ node theme.mjs validate
 ```
 
 定制请从[主题规范](./THEMING.md)开始。新增主题只需在 themes 下添加一个 JSON 文件。[JSON Schema](./theme.schema.json) 负责编辑器提示和结构约束，[设计变量字典](./design-tokens.mjs) 维护分组、类型和默认值。请在修改主题后运行 `node theme.mjs build` 更新色谱，再运行 `node theme.mjs use 主题ID` 启用。构建色谱不会切换主题。
+
+维护工作室原型时，请先阅读[排版校样手册](./design/READING-TYPOGRAPHY.md)。`editor/engine.mjs` 根据原型、种子、文稿统计和偏好生成 v1 主题，`editor/deck.mjs` 处理抽取、偏好与图片取色。`editor-codex.mjs` 仅接收结构化设计请求，返回值经校验后进入同一生成器。运行 `npm test` 可离线覆盖原型编译、颜色校验、偏好、变体、融合和 Codex 异常处理。
 
 ## 段落与代码配色
 
@@ -79,6 +91,6 @@ npm run dist
 npm run test:dist
 ```
 
-在 macOS 上执行。打包命令将 npm 文件清单中的两个内置主题、脚本、使用说明、运行依赖和许可证打入 `dist/` 下的本地 npm 包和 ZIP，同时生成 SHA-256 校验值。它不会上传文件。分发测试使用临时 HOME、独立缓存和离线模式，检查安装、换肤、再次安装和卸载。收件人无需获取开发目录。
+在 macOS 上执行。打包命令将 npm 文件清单中的七个内置主题、脚本、使用说明、运行依赖和许可证打入 `dist/` 下的本地 npm 包和 ZIP，同时生成 SHA-256 校验值。它不会上传文件。分发测试使用临时 HOME、独立缓存和离线模式，检查安装、换肤、再次安装和卸载。收件人无需获取开发目录。
 
 打包清单排除 reader.py、临时文件、用户自建主题以及含用户配置的生成文件。

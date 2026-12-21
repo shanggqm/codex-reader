@@ -1,0 +1,243 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "id": "changan-drums",
+  "zh": "长安暮鼓",
+  "en": "Changan Drums",
+  "description": "暖白纸面配宋体章题。朱印、云纹和着重号标出层次，表格用横线收边。",
+  "palette": {
+    "paper": { "name": "象牙", "light": "#fffefa", "dark": "#211f1e" },
+    "ink": { "name": "烟墨", "light": "#36332f", "dark": "#e1dcd6" },
+    "title": { "name": "焦墨", "light": "#25211e", "dark": "#faf3eb" },
+    "muted": { "name": "灰褐", "light": "#64676b", "dark": "#afb3b9" },
+    "accent": { "name": "朱砂", "light": "#a13c27", "dark": "#efa18c" },
+    "rule": { "name": "纸纹", "light": "#e3e2de", "dark": "#3c3938" }
+  },
+  "tokens": {
+    "text": {
+      "marker": "{palette.accent}"
+    },
+    "typography": {
+      "body-font": [ "PingFang SC", "Microsoft YaHei", "system-ui", "sans-serif" ],
+      "body-size": 16,
+      "leading": 1.86,
+      "list-weight": 400,
+      "paragraph-gap": 4
+    },
+    "headings": {
+      "motif": "seal",
+      "heading-leading": 1.42,
+      "heading-font": [ "Songti SC", "STSong", "Noto Serif CJK SC", "serif" ],
+      "h1": 36,
+      "mark1": 0,
+      "pad1": [ 25, 21 ],
+      "h2": 26,
+      "mark2": 0,
+      "pad2": [ 43, 15 ],
+      "h3": 21,
+      "mark3": 0,
+      "pad3": [ 35, 12 ],
+      "h4": 18,
+      "mark4": 0,
+      "pad4": [ 28, 10 ],
+      "h5": 16,
+      "mark5": 0,
+      "pad5": [ 23, 9 ],
+      "h6": 15,
+      "mark6": 0,
+      "pad6": [ 20, 9 ]
+    },
+    "emphasis": {
+      "strong": "{palette.accent}",
+      "strong-weight": 600,
+      "strong-style": "solid",
+      "strong-wave": {
+        "mix": "{palette.accent}",
+        "percent": 0
+      },
+      "strong-mark": {
+        "mix": "{alerts.tip-icon}",
+        "percent": 0
+      },
+      "highlight": { "light": "#f9e1aa", "dark": "#694b28" }
+    },
+    "quote": {
+      "quote": "{text.body}",
+      "quote-bg": "{text.paper}",
+      "quote-radius": 5,
+      "quote-pad-x": 26,
+      "quote-pad-y": 16
+    },
+    "alerts": {
+      "note-icon": { "light": "#225b98", "dark": "#94cafa" },
+      "note-bg": {
+        "mix": "{alerts.note-icon}",
+        "percent": 6,
+        "with": "{text.paper}"
+      },
+      "tip-icon": { "light": "#246849", "dark": "#97deb0" },
+      "tip-bg": {
+        "mix": "{alerts.tip-icon}",
+        "percent": 6,
+        "with": "{text.paper}"
+      },
+      "important-icon": { "light": "#7545a1", "dark": "#d0afff" },
+      "important-bg": {
+        "mix": "{alerts.important-icon}",
+        "percent": 6,
+        "with": "{text.paper}"
+      },
+      "warning-icon": { "light": "#8c5007", "dark": "#efc076" },
+      "warning-bg": {
+        "mix": "{alerts.warning-icon}",
+        "percent": 6,
+        "with": "{text.paper}"
+      },
+      "caution-icon": { "light": "#ae343b", "dark": "#ffa3a7" },
+      "caution-bg": {
+        "mix": "{alerts.caution-icon}",
+        "percent": 6,
+        "with": "{text.paper}"
+      }
+    },
+    "inline": {
+      "inline": {
+        "mix": "{text.body}",
+        "percent": 64,
+        "with": "{palette.accent}"
+      },
+      "inline-bg": {
+        "mix": "{palette.accent}",
+        "percent": 6,
+        "with": "{text.paper}"
+      },
+      "inline-radius": 4,
+      "inline-shadow": { "y": 0, "blur": 0, "light": 0, "dark": 0 }
+    },
+    "table": {
+      "table": "{text.paper}",
+      "table-title": "{text.heading}",
+      "table-head": "{text.paper}",
+      "row-hover": {
+        "mix": "{palette.accent}",
+        "percent": 9,
+        "with": "{text.paper}"
+      },
+      "stripe": "{text.paper}",
+      "table-padding": [ 11, 14 ],
+      "table-radius": 0,
+      "table-size": 15,
+      "table-leading": 1.6
+    },
+    "code": {
+      "code-bg": { "light": "#282627", "dark": "#403b39" },
+      "code-fg": "#eef0f5",
+      "code-bar": { "light": "#353334", "dark": "#373331" },
+      "code-rule": {
+        "mix": "{code.code-fg}",
+        "percent": 12,
+        "with": "{code.code-bg}"
+      },
+      "code-lang": "#d4d9df",
+      "code-font": [ "SFMono-Regular", "Menlo", "Consolas", "monospace" ],
+      "code-size": 14,
+      "code-leading": 1.78,
+      "code-radius": 5
+    },
+    "syntax": {
+      "key": "#ff9d88",
+      "string": "#b7db9a",
+      "call": "#90caff",
+      "type": "#dec0ff",
+      "property": "#96dbd4",
+      "number": "#ffc179",
+      "comment": { "light": "#b4afa6", "dark": "#c6cdd8" },
+      "variable": "#f3d99d",
+      "regexp": "#ffa9aa"
+    },
+    "diagram": {
+      "diagram-edge": {
+        "mix": "{text.body}",
+        "percent": 70,
+        "with": "{text.paper}"
+      },
+      "diagram-ink": "{text.body}",
+      "diagram-radius": 5,
+      "diagram-blue": {
+        "mix": "{palette.accent}",
+        "percent": 45,
+        "with": "{text.paper}"
+      },
+      "diagram-blue-wash": {
+        "mix": "{palette.accent}",
+        "percent": 11,
+        "with": "{text.paper}"
+      },
+      "diagram-blue-line": {
+        "mix": "{palette.accent}",
+        "percent": 70,
+        "with": "{text.paper}"
+      },
+      "diagram-mint": {
+        "mix": "{alerts.tip-icon}",
+        "percent": 45,
+        "with": "{text.paper}"
+      },
+      "diagram-mint-wash": {
+        "mix": "{alerts.tip-icon}",
+        "percent": 13,
+        "with": "{text.paper}"
+      },
+      "diagram-mint-line": {
+        "mix": "{alerts.tip-icon}",
+        "percent": 70,
+        "with": "{text.paper}"
+      },
+      "diagram-lilac": {
+        "mix": "{alerts.important-icon}",
+        "percent": 45,
+        "with": "{text.paper}"
+      },
+      "diagram-lilac-wash": {
+        "mix": "{alerts.important-icon}",
+        "percent": 13,
+        "with": "{text.paper}"
+      },
+      "diagram-lilac-line": {
+        "mix": "{alerts.important-icon}",
+        "percent": 70,
+        "with": "{text.paper}"
+      },
+      "diagram-gold": {
+        "mix": "{alerts.warning-icon}",
+        "percent": 45,
+        "with": "{text.paper}"
+      },
+      "diagram-gold-wash": {
+        "mix": "{alerts.warning-icon}",
+        "percent": 13,
+        "with": "{text.paper}"
+      },
+      "diagram-gold-line": {
+        "mix": "{alerts.warning-icon}",
+        "percent": 70,
+        "with": "{text.paper}"
+      },
+      "diagram-coral": {
+        "mix": "{alerts.caution-icon}",
+        "percent": 45,
+        "with": "{text.paper}"
+      },
+      "diagram-coral-wash": {
+        "mix": "{alerts.caution-icon}",
+        "percent": 13,
+        "with": "{text.paper}"
+      },
+      "diagram-coral-line": {
+        "mix": "{alerts.caution-icon}",
+        "percent": 70,
+        "with": "{text.paper}"
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ entry="$folder/.reader"
 case "${0:t}" in
   安装或更新.command) set -- install "$@" ;;
   启动阅读模式.command) set -- start ;;
+  启动Antigravity阅读模式.command) set -- antigravity ;;
   切换主题.command) set -- choose ;;
   卸载阅读模式.command)
     printf '卸载 Codex Reader？自定义主题会保留。输入 y 确认  '

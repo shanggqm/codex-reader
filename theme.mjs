@@ -1,24 +1,24 @@
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import Ajv from 'ajv/dist/2020.js'
-import {schema,groups,tokens} from './design-tokens.mjs'
+import {schema,groups,tokens,bundledThemes} from './design-tokens.mjs'
+import {resolveValues} from './theme-values.mjs'
 
 const path=name=>new URL(name,import.meta.url)
 const read=name=>fs.readFileSync(path(name),'utf8')
 const pretty=data=>JSON.stringify(data,null,2)+'\n'
 const validate=new Ajv({strict:true,allErrors:true}).compile(schema)
-const generic=new Set(['system-ui','serif','sans-serif','monospace','ui-serif','ui-monospace','ui-sans-serif','cursive','fantasy'])
-const modes=['light','dark']
 function write(name,content){
   const tmp=path(name+'.'+process.pid)
   fs.writeFileSync(tmp,content,{flag:'wx'})
   try{fs.renameSync(tmp,path(name))}finally{fs.rmSync(tmp,{force:true})}
 }
 export function ids(){
-  return fs.readdirSync(path('themes/')).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).sort()
+  const all=fs.readdirSync(path('themes/')).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).sort()
+  return [...bundledThemes.filter(id=>all.includes(id)),...all.filter(id=>!bundledThemes.includes(id))]
 }
-function checkId(id){
-  if(!id||id.length>64||!new RegExp(schema.properties.id.pattern).test(id))
+export function checkId(id){
+  if(typeof id!=='string'||id.length>64||!new RegExp(schema.properties.id.pattern).test(id))
     throw Error('主题 ID 应以小写字母开头，只使用小写字母、数字和连字符')
 }
 export function readTheme(id){
@@ -26,63 +26,15 @@ export function readTheme(id){
   if(!ids().includes(id))throw Error('未知主题 '+id)
   return JSON.parse(read('themes/'+id+'.json'))
 }
-function cssValue(kind,v,mode){
-  switch(kind){
-    case 'weight':case 'leading':case 'underline':return String(v)
-    case 'stroke':case 'tracking':return v+'em'
-    case 'padding':return v.map(n=>n+'px').join(' ')
-    case 'percent':return v+'%'
-    case 'shadow':return '0 '+v.y+'px '+v.blur+'px rgb(0 0 0 / '+v[mode]+'%)'
-    case 'font':return v.map(name=>generic.has(name)?name:'"'+name+'"').join(', ')
-    default:return v+'px'
-  }
-}
-function mix(a,b,amount){
-  // Interpolate in sRGB with premultiplied alpha. Omitted second color = transparent.
-  const rgba=hex=>[0,2,4,6].map(i=>parseInt(hex.slice(1+i,3+i)||'ff',16))
-  const x=rgba(a), y=rgba(b), alpha=x[3]*amount+y[3]*(1-amount)
-  const out=x.slice(0,3).map((v,i)=>alpha?(v*x[3]*amount+y[i]*y[3]*(1-amount))/alpha:0)
-  if(Math.round(alpha)<255)out.push(alpha)
-  return '#'+out.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('')
-}
 export function resolveTheme(theme,expectedId=theme?.id){
   if(!validate(theme)){
     const errors=validate.errors.map(e=>[e.instancePath||'/',e.message,e.params.additionalProperty].filter(Boolean).join(' '))
     throw Error((expectedId||'主题')+' 格式错误\n'+[...new Set(errors)].join('\n'))
   }
   if(theme.id!==expectedId)throw Error('文件名与 id 不一致 '+expectedId+' / '+theme.id)
-  const values={}
-  for(const [key,t] of Object.entries(tokens))values[key]=theme.tokens?.[t.group]?.[key]??t.value
-  const result={light:{},dark:{}}
-  for(const mode of modes){
-    const done=result[mode], visiting=new Set()
-    function alias(value){
-      const [group,key]=value.slice(1,-1).split('.')
-      if(group==='palette'&&Object.hasOwn(theme.palette,key))return theme.palette[key][mode]
-      if(!Object.hasOwn(tokens,key)||tokens[key].group!==group||tokens[key].kind!=='color')
-        throw Error(theme.id+' 无效颜色引用 '+[...visiting,value].join(' → '))
-      return resolveKey(key)
-    }
-    function color(v){
-      if(typeof v==='string')return v.startsWith('#')?v:alias(v)
-      if(!v.mix)return v[mode]
-      const amount=mode==='dark'?v.darkPercent??v.percent:v.percent
-      return mix(alias(v.mix),v.with?alias(v.with):'#00000000',amount/100)
-    }
-    function resolveKey(key){
-      if(Object.hasOwn(done,key))return done[key]
-      if(visiting.has(key))throw Error(theme.id+' 循环引用 '+[...visiting,key].join(' → '))
-      visiting.add(key)
-      const {kind}=tokens[key]
-      done[key]=kind==='color'?color(values[key]):cssValue(kind,values[key],mode)
-      visiting.delete(key)
-      return done[key]
-    }
-    for(const key of Object.keys(tokens))resolveKey(key)
-  }
-  return {...theme,...result}
+  return {...theme,...resolveValues(theme)}
 }
-function styleFor(resolved){
+export function styleFor(resolved){
   const {light,dark,zh,en,id}=resolved
   const base=[read('preview.css'),read('diagrams.css')].join('\n')
   for(const [,key] of base.matchAll(/var\(--cr-([a-z0-9-]+)/g)){
@@ -105,7 +57,7 @@ export const compile=id=>styleFor(loadTheme(id))
 function current(){
   if(!fs.existsSync(path('reader.css')))return undefined
   const header=read('reader.css').split('\n')[0]
-  return header.split(' | ')[1]
+  return header.split(' | ').at(-2)
 }
 export function exportTokens(theme){
   const out={}
@@ -117,7 +69,7 @@ export function exportTokens(theme){
 }
 export function card(themes){
   const json=JSON.stringify({themes,tokens,groups}).replaceAll('<','\\u003c')
-  return read('swatches.template.html').replace('<!-- DATA -->',()=>json)
+  return read('swatches.template.html').replace('/* READER */',()=>read('preview.css')).replace('<!-- DATA -->',()=>json)
 }
 function cli([cmd,id,zh,en]){
   if(cmd==='list'){
@@ -153,8 +105,15 @@ function cli([cmd,id,zh,en]){
     write('theme.schema.json',pretty(schema))
     write('swatches.html',html)
     console.log('已生成 theme.schema.json 和 swatches.html')
-  }else throw Error('用法  node theme.mjs list | new <id> <zh> <en> | validate [id] | use <id> | export <id> | schema | build')
+  }else throw Error('用法  node theme.mjs editor [id] [--port N] [--no-open] | list | new <id> <zh> <en> | validate [id] | use <id> | export <id> | schema | build')
 }
 if(process.argv[1]&&fs.existsSync(process.argv[1])&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
-  try{cli(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
+  async function main([cmd,...args]){
+    if(cmd==='editor'){
+      const {startEditor}=await import('./editor-server.mjs')
+      return startEditor(args)
+    }
+    cli([cmd,...args])
+  }
+  main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1})
 }

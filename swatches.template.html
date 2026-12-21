@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>主题色谱 · Codex Reader</title>
+<title>主题色谱 · AI Reader</title>
 <style>
 *{box-sizing:border-box}
 :root{--cr-paper:#f8f5eb;--cr-heading:#203e3b;--cr-body:#393830;--cr-link:#25695f;--cr-rule:#ddd6c3;--cr-secondary:#706e60;--seal:#a43b2b;--mono:ui-monospace,'SF Mono',Menlo,monospace}
@@ -91,6 +91,12 @@ footer{padding:18px 0}
  td:nth-child(2){grid-column:1/-1}td:nth-child(3):before{content:'浅色  '}td:nth-child(4):before{content:'深色  '}
  td i{margin-right:4px;width:14px;height:14px}td button{font-size:11px}
 }
+/* READER */
+.specimen article.text-size-chat { padding: 0; }
+.specimen article.text-size-chat > h2 { padding-top: 0 !important; }
+@container style(--cr-motif) and (not style(--cr-motif: plain)) {
+  .specimen .dots { display:none }
+}
 </style>
 </head>
 <body>
@@ -149,11 +155,12 @@ footer{padding:18px 0}
     <span id="metrics" class="hint"></span>
   </div>
   <div class="specimen">
-    <article><h3>小舟过石桥</h3>
+    <div class="relative rounded-lg overflow-auto h-full bg-surface"><div class="px-4 py-3">
+    <article><h2 hidden>小舟过石桥</h2><h3>小舟过石桥</h3>
       <p>雨停时，河面起了薄雾。船家收了篷，<strong>一川新绿</strong>从桥洞里慢慢展开。沿岸的屋檐还在滴水。</p>
       <p>在<a href="#catalogue">渡口手记</a>里，今天的水位记作 <code>1.28 m</code>。</p>
-      <blockquote>傍晚归来，青山只剩一笔，灯火却多了几家。</blockquote>
-    </article>
+      <blockquote><p>傍晚归来，青山只剩一笔，灯火却多了几家。</p></blockquote>
+    </article></div></div>
     <div class="code"><div class="codebar"><i class="dots"></i>TYPESCRIPT</div>
 <pre><span data-k="comment">// 石桥下的水位</span>
 <span data-k="key">type</span> <span data-k="type">Reading</span> = { <span data-k="property">tide</span>: <span data-k="type">number</span> }
@@ -177,7 +184,7 @@ footer{padding:18px 0}
     <p hidden id="empty">没有匹配的变量，试试其他关键词。</p>
   </div>
 </section>
-<footer><span>Codex Reader　/　Theme v1</span><span class="hint">点击路径、变量名或数值即可复制</span></footer>
+<footer><span>AI Reader　/　Theme v1</span><span class="hint">点击路径、变量名或数值即可复制</span></footer>
 <div id="toast" role="status"></div>
 </main>
 <script id="data" type="application/json"><!-- DATA --></script>
@@ -235,6 +242,11 @@ function list(){
 function render(){
   root.style.colorScheme=mode
   const styles=theme[mode]
+  const article=document.querySelector('.specimen article')
+  const decorated=styles.motif!=='plain'
+  article.classList.toggle('text-size-chat',decorated)
+  article.querySelector('h2').hidden=!decorated
+  article.querySelector('h3').hidden=decorated
   for(const [k,v] of Object.entries(styles))root.style.setProperty('--cr-'+k,v)
   root.style.setProperty('--seal',theme.palette.seal?.[mode]||styles.link)
   by('mode').querySelector('span').textContent=mode==='light'?'深色':'浅色'

@@ -217,6 +217,11 @@
           "title": "六级标题",
           "type": "object",
           "properties": {
+            "motif": {
+              "title": "标题与正文装饰",
+              "$ref": "#/$defs/motif",
+              "default": "plain"
+            },
             "heading-font": {
               "title": "标题字体栈",
               "$ref": "#/$defs/font",
@@ -365,6 +370,14 @@
           "title": "强调",
           "type": "object",
           "properties": {
+            "highlight": {
+              "title": "标记底色",
+              "$ref": "#/$defs/color",
+              "default": {
+                "light": "#fff2ae",
+                "dark": "#685022"
+              }
+            },
             "strong": {
               "title": "粗体",
               "$ref": "#/$defs/color",
@@ -991,6 +1004,16 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "motif": {
+      "enum": [
+        "plain",
+        "seal",
+        "pine",
+        "orbit",
+        "snow",
+        "blossom"
+      ]
+    },
     "color": {
       "anyOf": [
         {

@@ -10,6 +10,7 @@ nohup "$runtime" "$PWD/launch.mjs" </dev/null >"$log" 2>&1 &!
 for i in {1..40}; do
   if [[ -s "$log" ]]; then
     cat "$log"
+    grep -q "^已加载 reader.css" "$log" || exit 1
     exit 0
   fi
   sleep 0.25

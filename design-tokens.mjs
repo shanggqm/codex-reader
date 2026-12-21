@@ -10,7 +10,12 @@ const alias={type:'string',pattern:'^\\{[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\}$'}
 const percent=range(0,100)
 const color={anyOf:[hex,alias,object({light:hex,dark:hex}),
   object({mix:alias,percent,darkPercent:percent,with:alias},['mix','percent'])]}
+// Stable menu order. The source-only example is read-only in the editor too.
+export const bundledThemes=['misty-jiangnan','spring-breeze','changan-drums','pine-dew','violet-stars','silent-snow','begonia-letter']
+export const protectedThemes=[...bundledThemes,'river-moon']
+export const motifs={plain:'默认',seal:'朱印云纹',pine:'山松新叶',orbit:'星轨',snow:'雪晶',blossom:'海棠花枝'}
 const defs={
+  motif:{enum:Object.keys(motifs)},
   color,
   font:{type:'array',minItems:1,maxItems:12,items:{type:'string',pattern:'^[a-zA-Z0-9一-鿿][a-zA-Z0-9一-鿿 ._-]{0,63}$'}},
   weight:{enum:[100,200,300,400,500,600,700,800,900]},
@@ -49,6 +54,7 @@ group('typography','正文与版心',{
   'paragraph-gap':['换段额外间距','inset',2],'page-padding':['两侧留白','gutter',40]
 })
 const heading={
+  motif:['标题与正文装饰','motif','plain'],
   'heading-font':['标题字体栈','font',['PingFang SC','system-ui','sans-serif']],
   'heading-weight':['标题字重','weight',600],'heading-leading':['标题行高倍数','leading',1.4],
   'heading-tracking':['标题字距','tracking',0],'heading-mark':c('标题底纹',mix('{links.link}',22))
@@ -60,6 +66,7 @@ for(let i=1;i<=6;i++){
 }
 group('headings','六级标题',heading)
 group('emphasis','强调',{
+  highlight:c('标记底色','#fff2ae','#685022'),
   strong:c('粗体','{text.heading}'),'strong-weight':['粗体字重','weight',600],
   'strong-mark':c('强调底纹',{...mix('{links.link}',16),darkPercent:24}),
   'strong-wave':c('强调下划线',mix('{links.link}',78)),'strong-style':['下划线样式','underline','wavy']

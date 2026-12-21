@@ -4,10 +4,10 @@ import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
-import {schema,tokens,groups} from './design-tokens.mjs'
+import {schema,tokens,groups,bundledThemes as bundled} from './design-tokens.mjs'
 import {card,compile,ids,loadTheme,readTheme,resolveTheme,exportTokens} from './theme.mjs'
 const read=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8')
-const bundled=['spring-breeze','misty-jiangnan']
+
 test('主题架构、生成文件与所有变量保持一致',()=>{
   assert.deepEqual(JSON.parse(read('theme.schema.json')),schema)
   const themes=ids().map(loadTheme)
@@ -99,7 +99,7 @@ test('独立目录演练新建、切换、拒绝错误文件并恢复',()=>{
   const run=(...args)=>spawnSync(process.execPath,['theme.mjs',...args],{cwd:dir,encoding:'utf8'})
   try{
     fs.mkdirSync(join(dir,'themes'))
-    for(const name of ['theme.mjs','design-tokens.mjs','preview.css','diagrams.css','themes/spring-breeze.json'])
+    for(const name of ['theme.mjs','theme-values.mjs','design-tokens.mjs','preview.css','diagrams.css','themes/spring-breeze.json'])
       fs.writeFileSync(join(dir,name),read(name))
     fs.symlinkSync(new URL('node_modules',import.meta.url),join(dir,'node_modules'),'dir')
     const create=['new','test-ink','试墨','Ink Test']

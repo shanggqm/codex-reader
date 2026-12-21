@@ -1,0 +1,64 @@
+/* Nested under the native file preview. Never replace the renderer, event
+   handlers, code tokens, table controls or the selection/comment layer. */
+color: var(--cr-body);
+background-color: var(--cr-paper);
+font-family: var(--cr-body-font);
+font-weight: var(--cr-body-weight);
+font-size: var(--cr-body-size);
+line-height: var(--cr-leading);
+padding-inline: min(4%, var(--cr-page-padding));
+box-sizing: border-box;
+& :is(h1,h2,h3,h4,h5,h6) {
+  font-family: var(--cr-heading-font);
+  font-weight: var(--cr-heading-weight);
+  color: var(--cr-heading);
+  letter-spacing: var(--cr-heading-tracking);
+  line-height: var(--cr-heading-leading);
+  overflow-wrap: anywhere;
+}
+& h1 { font-size: var(--cr-h1) }
+& h2 { font-size: var(--cr-h2) }
+& h3 { font-size: var(--cr-h3) }
+& h4 { font-size: var(--cr-h4) }
+& h5 { font-size: var(--cr-h5) }
+& h6 { font-size: var(--cr-h6) }
+& p { line-height: var(--cr-leading); font-size: var(--cr-body-size) }
+& > p + p { margin-block-start: var(--cr-paragraph-gap) }
+& li { color: var(--cr-list); font-weight: var(--cr-list-weight) }
+& li::marker { color: var(--cr-marker) }
+& strong {
+  color: var(--cr-strong);
+  font-weight: var(--cr-strong-weight);
+  background: linear-gradient(transparent 72%,var(--cr-strong-mark) 72% 96%,transparent 96%);
+}
+& a { color: var(--cr-link) }
+& a:hover { color: var(--cr-hover) }
+& a strong { color: inherit }
+& del { color: var(--cr-strike) }
+& mark { background-color: var(--cr-highlight); color: var(--cr-body) }
+& hr { border-color: var(--cr-rule) }
+& blockquote:not(.markdown-alert) {
+  color: var(--cr-quote);
+  background: var(--cr-quote-bg);
+  padding: var(--cr-quote-pad-y) min(5%, var(--cr-quote-pad-x));
+  border-radius: var(--cr-quote-radius);
+}
+& code:not(pre code, .code-block code) {
+  color: var(--cr-inline);
+  background-color: var(--cr-inline-bg);
+  font: var(--cr-inline-weight) 0.92em var(--cr-code-font);
+  padding-inline: var(--cr-inline-padding);
+  border-radius: var(--cr-inline-radius);
+  box-shadow: var(--cr-inline-shadow);
+}
+& .code-block { font-family: var(--cr-code-font); font-size: var(--cr-code-size) }
+& .md-table-el :is(th,td) {
+  font-size: var(--cr-table-size);
+  line-height: var(--cr-table-leading);
+  border-color: var(--cr-border);
+  color: var(--cr-body);
+  background-color: var(--cr-table);
+}
+& .md-table-el th { color: var(--cr-table-title); background-color: var(--cr-table-head) }
+& .md-table-el tbody tr:nth-child(even) td { background-color: var(--cr-stripe) }
+& .md-table-el tbody tr:hover td { background-color: var(--cr-row-hover) }

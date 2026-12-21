@@ -5,6 +5,8 @@ function installReader(hljs) {
   const editorSelector='[data-editor-search-surface] .cm-content'
   const legacySelector='.relative.rounded-lg.overflow-auto.h-full.bg-surface > .px-4.py-3 .text-size-chat'
   const theme=document.getElementById('local-codex-reader').sheet
+  const motif=theme.cssRules[0]?.style?.getPropertyValue('--cr-motif').trim()
+  const numbered=['seal','orbit','snow'].includes(motif)
   const roots=new Map()
   const palette={
     keyword:'key',tag:'key',meta:'key',literal:'number',number:'number',
@@ -16,7 +18,7 @@ function installReader(hljs) {
     addition:'string',deletion:'regexp'
   }
   const linkKinds=['link','anchor','local','mail']
-  const highlightNames=new Set([...Object.values(palette),...linkKinds])
+  const highlightNames=new Set([...Object.values(palette),...linkKinds,'mark'])
   // CodeMirror owns the editable DOM. Map the visible rows to a stylesheet
   // outside that DOM, without changing any of the Markdown or its text nodes.
   const layoutSheets=new Map()
@@ -97,6 +99,34 @@ function installReader(hljs) {
     const source=sourceLine(row)
     return source ? !source.doc.line(source.here).text.trim() : row.matches(':empty,:has(> br:only-child)')
   }
+  // Visible siblings alone cannot give a stable chapter number after a jump.
+  // Index only as far as needed and discard the index with the editor revision.
+  const outlines=new WeakMap()
+  function address(row){
+    const source=sourceLine(row)
+    if(!source)return
+    const {doc,here}=source
+    let index=outlines.get(doc)
+    if(!index){
+      index={line:0,chapter:0,sub:0,headings:new Map(),fence:null}
+      outlines.set(doc,index)
+    }
+    while(index.line<here){
+      const text=doc.line(++index.line).text
+      const fence=text.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+      if(index.fence){
+        if(fence&&fence[1].startsWith(index.fence)&&!fence[2].trim())index.fence=null
+        continue
+      }
+      if(fence){index.fence=fence[1];continue}
+      const level=text.match(/^ {0,3}(#{2,3})(?=\s|$)/)?.[1].length
+      if(!level)continue
+      if(level===2){index.chapter++;index.sub=0}
+      else index.sub++
+      index.headings.set(index.line,'--reader-chapter:'+index.chapter+';--reader-sub:'+index.sub)
+    }
+    return index.headings.get(here)
+  }
   function renderLayout(){
     const active=new Set()
     for(const content of roots.keys()){
@@ -125,18 +155,22 @@ function installReader(hljs) {
             if(metrics?.count===columns){
               rules.push(table+'{grid-template-columns:'+metrics.tracks+'}')
               if((metrics.line-metrics.start)%2){
-                rules.push(table+' > .cm-markdown-table-row:nth-child(even){background:transparent!important}')
-                rules.push(table+' > .cm-markdown-table-row:nth-child(odd){background:var(--cr-stripe)!important}')
+                rules.push(table+' > .cm-markdown-table-row:nth-child(even){--reader-row:var(--cr-table);background:transparent!important}')
+                rules.push(table+' > .cm-markdown-table-row:nth-child(odd){--reader-row:var(--cr-stripe);background:var(--cr-stripe)!important}')
               }
             }
           }
+        }
+        if(numbered&&row.querySelector('.file-editor-heading-2,.file-editor-heading-3')){
+          const values=address(row)
+          if(values)rules.push('.cm-content[data-language="markdown"] > .cm-line:nth-child('+index+'){'+values+'}')
         }
         // CodeMirror groups levels 4–6 under one class and recycles the spans on scroll.
         if(row.querySelector('.file-editor-heading-4')){
           const tile=row.cmTile, doc=tile?.root?.view?.state?.doc
           if(doc && Number.isInteger(tile.posAtStart) && tile.posAtStart>=0 && tile.posAtStart<=doc.length){
             const level=doc.lineAt(tile.posAtStart).text.match(/^ {0,3}(#{5,6})(?=\s|$)/)?.[1].length
-            if(level)rules.push('.cm-content[data-language="markdown"] > .cm-line:nth-child('+index+'):has(.file-editor-heading-4){--reader-size:var(--cr-h'+level+');--reader-pad:var(--cr-pad'+level+');--reader-mark:var(--cr-mark'+level+')}')
+            if(level)rules.push('.cm-content[data-language="markdown"] > .cm-line:nth-child('+index+'):has(.file-editor-heading-4){--reader-level-ink:var(--cr-'+(level===5?'link':'secondary')+');--reader-size:var(--cr-h'+level+');--reader-pad:var(--cr-pad'+level+');--reader-mark:var(--cr-mark'+level+')}')
           }
         }
         if(!row.classList.contains('cm-markdown-blockquote')){kind='';label=false;continue}
@@ -146,14 +180,14 @@ function installReader(hljs) {
         const edge=first||!hasBody?quoteEdges(row,first,!hasBody):{}
         const line='.cm-content[data-language="markdown"] > .cm-line.cm-markdown-blockquote:nth-child('+index+')'
         if(edge.top){
-          rules.push(line+'{padding-top:0!important;border-start-start-radius:0;border-start-end-radius:0}')
+          rules.push(line+'{--rq-open:none;padding-top:0!important;border-start-start-radius:0;border-start-end-radius:0}')
           kind=edge.kind
           label=edge.icon
         }
-        if(edge.bottom)rules.push(line+'{padding-bottom:0!important;border-end-start-radius:0;border-end-end-radius:0}')
+        if(edge.bottom)rules.push(line+'{--rq-close:none;padding-bottom:0!important;border-end-start-radius:0;border-end-end-radius:0}')
         if(first&&!edge.top&&(hasBody||edge.bottom)&&match)kind=match[1].toLowerCase()
         if(!kind)continue
-        rules.push(line+'{--rq-fill:var(--cr-'+kind+'-bg);--rq-indent:calc(var(--cr-quote-pad-x) + 34px)}')
+        rules.push(line+'{--rq-clip:padding-box;--rq-fill:var(--cr-'+kind+'-bg);--rq-indent:calc(var(--cr-quote-pad-x) + 34px);--rq-pattern:none;--rq-align:start;--rq-font:var(--cr-body-font);--rq-close:none;--rq-open:none}')
         if(first&&!edge.top){
           // Use the marker row as the top inset and put the icon beside the first sentence.
           rules.push(line+'{height:var(--cr-quote-pad-y)!important;min-height:0!important;padding-block:0!important;overflow:hidden;font-size:0!important;line-height:0!important}'+line+' > *{visibility:hidden!important}')
@@ -184,7 +218,7 @@ function installReader(hljs) {
   function bindEmphasis(){
     const sheet=document.getElementById('local-codex-reader')?.sheet
     if(!sheet||boundSheet===sheet||!roots.size)return
-    const classes={strong:[],strike:[],inline:[]}
+    const classes={strong:[],strike:[],inline:[],em:[]}
     for(const style of document.querySelectorAll('style')){
       if(!style.sheet||!style.textContent.includes('.ͼ'))continue
       for(const rule of style.sheet.cssRules){
@@ -192,17 +226,20 @@ function installReader(hljs) {
         if(['bold','600','700'].includes(rule.style.fontWeight)&&!rule.style.textDecorationLine)
           classes.strong.push(rule.selectorText)
         if(rule.style.textDecorationLine==='line-through')classes.strike.push(rule.selectorText)
+        if(rule.style.fontStyle==='italic')classes.em.push(rule.selectorText)
         if(rule.style.backgroundColor.includes('--color-codex-editor-inline-code-background'))
           classes.inline.push(rule.selectorText)
       }
     }
     if(!classes.strong.length||!classes.strike.length)return
-    for(const scope of sheet.cssRules){
-      for(const rule of scope.cssRules??[]){
+    function bind(rules){
+      for(const rule of rules){
+        if(rule.cssRules?.length)bind(rule.cssRules)
         if(!rule.selectorText?.includes('.reader-'))continue
-        rule.selectorText=rule.selectorText.replace(/\.reader-(strong|strike|inline)\b/g,(original,kind)=>classes[kind].join(', ')||original)
+        rule.selectorText=rule.selectorText.replace(/\.reader-(strong|strike|inline|em)\b/g,(original,kind)=>classes[kind].join(', ')||original)
       }
     }
+    bind(sheet.cssRules)
     boundSheet=sheet
     inlineBound=classes.inline.length>0
   }
@@ -280,6 +317,18 @@ function installReader(hljs) {
       range.setStart(node,start);range.setEnd(node,end)
       if(!colors.has(color))colors.set(color,new Highlight())
       colors.get(color).add(range)
+    }
+    if(motif&&motif!=='plain')for(const root of roots.keys()){
+      for(const row of root.querySelectorAll('.cm-line:not(.cm-markdown-code-line)')){
+        if(!row.textContent.includes('=='))continue
+        const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT)
+        for(let n=walker.nextNode();n;n=walker.nextNode()){
+          if(n.parentElement.closest('code,.katex,svg,[contenteditable=false],[data-reader-kind="inline"]'))continue
+          for(const m of n.data.matchAll(/(?<![=\\])==([^=\n]+?)==(?!=)/g)){
+            if(m[1]===m[1].trim())paint(n,m.index+2,m.index+2+m[1].length,'mark')
+          }
+        }
+      }
     }
     for(const root of roots.keys())for(const span of root.querySelectorAll('.cm-line:not(.cm-markdown-code-line) span[class]:not([contenteditable=false])')){
       const tile=span.cmTile, doc=tile?.root?.view?.state?.doc

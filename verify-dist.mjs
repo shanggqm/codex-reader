@@ -1,3 +1,4 @@
+import {bundledThemes} from './design-tokens.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {dirname,join} from 'node:path'
@@ -23,7 +24,7 @@ try{
   const archive=join(inbox,name+'.tgz')
   fs.copyFileSync(join(dist,name+'.tgz'),archive)
   const list=run('/usr/bin/tar',['-tzf',archive]).split('\n')
-  assert.deepEqual(list.filter(f=>f.startsWith('package/themes/')).sort(),['package/themes/misty-jiangnan.json','package/themes/spring-breeze.json'])
+  assert.deepEqual(list.filter(f=>f.startsWith('package/themes/')).sort(),bundledThemes.map(id=>'package/themes/'+id+'.json').sort())
   assert.ok(!list.some(f=>/^(package\/(reader\.py|reader\.css|swatches\.html|\.env|dist\/))/.test(f)))
   const prefix=join(tmp,'global')
   const cmr=join(prefix,'bin','cmr')
@@ -46,7 +47,14 @@ try{
   fs.unlinkSync(archive)
   assert.match(run(join(root,'切换主题.command'),[],'2\n'),/spring-breeze/)
   assert.match(run(reader,['list']),/\* spring-breeze/)
+  const helper=join(root,'.reader','reader-spawn')
+  fs.accessSync(helper,fs.constants.X_OK)
+  run('/usr/bin/lipo',[helper,'-verify_arch','arm64','x86_64'])
+  run('/usr/bin/codesign',['--verify','--all-architectures',helper])
   assert.match(run(reader,['test']),/测试通过/)
+  if(fs.existsSync('/Applications/Antigravity.app')){
+    assert.match(run(reader,['test','antigravity','pine-dew']),/测试通过/)
+  }
   console.log('npm 离线安装、清除缓存和下载包、菜单切换、独立预览通过')
   run(reader,['uninstall'])
   assert.deepEqual(fs.readdirSync(apps),[])

@@ -1,0 +1,74 @@
+/* The shared preview styles own the type, color, spacing and callout rules.
+   Scope the remaining browser-specific structure to the Markdown article. */
+article.text-size-chat :is(h1,h2,h3,h4,h5,h6) { scroll-margin-block-start: 20px }
+article.text-size-chat blockquote { margin: 1.2em 0 }
+article.text-size-chat :is(ul,ol) { padding-inline-start: 1.6em }
+article.text-size-chat li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]) { list-style: none }
+article.text-size-chat input[type="checkbox"] {
+  appearance: none; width: .95em; height: .95em; vertical-align: -.08em; opacity: 1;
+  font: inherit; margin: 0 .36em 0 -1.36em; border: 1px solid var(--cr-marker); border-radius: 25%;
+}
+article.text-size-chat input[type="checkbox"]:checked { background: var(--cr-link); border-color: var(--cr-link) }
+article.text-size-chat input[type="checkbox"]:checked::before {
+  content: ""; display: block; margin: 20% 14% 0; height: 56%; background: var(--cr-paper);
+  clip-path: polygon(0 51%, 14% 35%, 37% 62%, 84% 0, 100% 17%, 38% 100%);
+}
+article.text-size-chat hr { margin: 1.6em auto; border: 0; border-top: 1px solid }
+article.text-size-chat img { max-width: 100%; height: auto; vertical-align: middle }
+article.text-size-chat .md-image-alt { color: var(--cr-secondary); padding: .1em .5em; border: 1px dashed var(--cr-rule); border-radius: .3em }
+article.text-size-chat .md-table {
+  margin-block: 1.2em; overflow-x: auto;
+  border: 1px solid var(--cr-border); border-radius: var(--cr-table-radius);
+}
+article.text-size-chat table {
+  border-spacing: 0; text-align: start;
+  font-size: var(--cr-table-size); line-height: var(--cr-table-leading);
+}
+article.text-size-chat :is(th,td) {
+  min-width: var(--cr-table-column-min); padding: var(--cr-table-padding);
+  border-style: solid; border-width: 0; border-inline-start-width: 1px;
+}
+article.text-size-chat th:not([align]) { text-align: start }
+article.text-size-chat :is(th,td):first-child { border-inline-start-width: 0 }
+article.text-size-chat td { border-top-width: 1px }
+article.text-size-chat code { font-family: var(--cr-code-font) }
+article.text-size-chat .md-code {
+  margin-block: 1.2em; overflow: hidden; border-radius: var(--cr-code-radius);
+  background: var(--cr-code-bg); color: var(--cr-code-fg);
+}
+article.text-size-chat .md-code-bar {
+  position: relative; padding: 10px 16px 10px 78px; text-align: right;
+  font: 500 11px/16px Menlo,monospace; text-transform: uppercase; letter-spacing: .08em;
+  background: var(--cr-code-bar); border-bottom: 1px solid var(--cr-code-rule); color: var(--cr-code-lang);
+}
+article.text-size-chat .md-code-bar::before {
+  content: ""; position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; border-radius: 50%; background: var(--cr-red);
+  box-shadow: 19px 0 var(--cr-yellow),38px 0 var(--cr-green);
+}
+article.text-size-chat .md-code pre {
+  overflow-x: auto; margin: 0; padding: 12px var(--cr-code-inset);
+  font: var(--cr-code-size)/var(--cr-code-leading) var(--cr-code-font); tab-size: 2;
+}
+article.text-size-chat .md-code pre code { font: inherit }
+.text-size-chat :is(.hljs-keyword,.hljs-tag,.hljs-meta,.hljs-selector-pseudo) { color: var(--cr-key) }
+.text-size-chat :is(.hljs-string,.hljs-addition) { color: var(--cr-string) }
+.text-size-chat :is(.hljs-title,.hljs-name,.hljs-built_in) { color: var(--cr-call) }
+.text-size-chat :is(.hljs-literal,.hljs-number) { color: var(--cr-number) }
+.text-size-chat .hljs-comment { color: var(--cr-comment) }
+.text-size-chat :is(.hljs-variable,.hljs-params,.hljs-selector-id) { color: var(--cr-variable) }
+.text-size-chat :is(.hljs-type,.hljs-title.class_,.hljs-selector-class) { color: var(--cr-type) }
+.text-size-chat :is(.hljs-attr,.hljs-attribute,.hljs-property) { color: var(--cr-property) }
+.text-size-chat :is(.hljs-regexp,.hljs-deletion) { color: var(--cr-regexp) }
+.text-size-chat .md-math-error { color: var(--cr-caution-icon) }
+.text-size-chat .displayMath { display: block; overflow: auto }
+.text-size-chat .mermaid {
+  margin-block: 1.2em; padding: .8em; background: var(--cr-diagram-surface);
+  border-radius: var(--cr-diagram-radius); overflow-x: auto; font: 14px/1.45 system-ui,sans-serif;
+}
+.text-size-chat .mermaid svg { display: block; margin-inline: auto; max-width: none; stroke-width: 1.35 }
+.text-size-chat .mermaid .md-caption { paint-order: stroke; stroke: var(--cr-diagram-surface); stroke-width: 5 }
+.text-size-chat .mermaid .md-mint { --node-bg: var(--cr-diagram-mint-wash); --node-line: var(--cr-diagram-mint-line) }
+.text-size-chat .mermaid .md-mint rect { rx: 21px !important; ry: 21px !important }
+.text-size-chat .mermaid .md-lilac { --node-bg: var(--cr-diagram-lilac-wash); --node-line: var(--cr-diagram-lilac-line) }
+.text-size-chat .mermaid .md-coral { --node-bg: var(--cr-diagram-coral-wash); --node-line: var(--cr-diagram-coral-line) }

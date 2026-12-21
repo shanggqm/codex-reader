@@ -10,3 +10,5 @@ coverage/
 /Codex-Reader.html
 /landing/preview.png
 __pycache__/
+/reader-spawn
+/.reader-build.*/

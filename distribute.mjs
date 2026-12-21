@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {bundledThemes} from './design-tokens.mjs'
 import {compile} from './theme.mjs'
 
 const src=dirname(fileURLToPath(import.meta.url))
@@ -15,7 +16,8 @@ const sha=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const base=pkg.name.replace(/^@/,'').replace('/','-')+'-'+pkg.version
 const tgz=base+'.tgz',zip=base+'-macos.zip'
 try{
-  for(const name of ['spring-breeze','misty-jiangnan'])compile(name)
+  run('/bin/sh',['build-native.sh'],src)
+  for(const name of bundledThemes)compile(name)
   fs.mkdirSync(dist,{recursive:true})
   const [meta]=JSON.parse(run('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',work],src))
   const allow=new Set(['README.md','package.json',...pkg.files])
