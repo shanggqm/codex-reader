@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Only this disposable checkout builds a static site. The desktop package stays macOS-only.
+      - run: npm pkg delete os
       - run: npm ci --ignore-scripts
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v5
