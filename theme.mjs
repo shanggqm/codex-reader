@@ -69,7 +69,9 @@ export function exportTokens(theme){
 }
 export function card(themes){
   const json=JSON.stringify({themes,tokens,groups}).replaceAll('<','\\u003c')
-  return read('swatches.template.html').replace('/* READER */',()=>read('preview.css')).replace('<!-- DATA -->',()=>json)
+  return read('swatches.template.html')
+    .replace(/landing\/brand\/(?:horizontal|favicon)\.svg/g,file=>'data:image/svg+xml;base64,'+Buffer.from(read(file)).toString('base64'))
+    .replace('/* READER */',()=>read('preview.css')).replace('<!-- DATA -->',()=>json)
 }
 function cli([cmd,id,zh,en]){
   if(cmd==='list'){

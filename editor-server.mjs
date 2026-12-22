@@ -21,9 +21,12 @@ const assets=new Map([
   ['/vendor/katex.min.css','node_modules/katex/dist/katex.min.css']
 ])
 const {files}=JSON.parse(fs.readFileSync(join(source,'package.json'),'utf8'))
+const sharedAssets=new Set([
+  'design-tokens.mjs','theme-values.mjs','preview.css','diagrams.css','landing/mist.webp','landing/spring.webp',
+  'landing/brand/favicon.svg','landing/brand/mark.svg','landing/brand/horizontal.svg'
+])
 for(const name of files){
-  if(name.startsWith('editor/')||['design-tokens.mjs','theme-values.mjs','preview.css','diagrams.css','landing/mist.webp','landing/spring.webp'].includes(name))
-    assets.set('/'+name,name)
+  if(name.startsWith('editor/')||sharedAssets.has(name))assets.set('/'+name,name)
 }
 const mime={
   '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',

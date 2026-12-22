@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主题色谱 · AI Reader</title>
+<link rel="icon" type="image/svg+xml" href="landing/brand/favicon.svg">
 <style>
 *{box-sizing:border-box}
 :root{--cr-paper:#f8f5eb;--cr-heading:#203e3b;--cr-body:#393830;--cr-link:#25695f;--cr-rule:#ddd6c3;--cr-secondary:#706e60;--seal:#a43b2b;--mono:ui-monospace,'SF Mono',Menlo,monospace}
@@ -14,9 +15,10 @@ main{max-width:1220px;margin:auto;padding:0 clamp(20px,5vw,66px) 68px}
 header,nav,.brand,.switch,.heading,.palette,.controls,.label,.codebar,.search,.section-title,footer{display:flex;align-items:center}
 header,footer,.label,.heading,.codebar,.section-title{justify-content:space-between}
 header{height:80px;border-bottom:1px solid var(--cr-rule);gap:20px}
-.brand{gap:12px;color:var(--cr-heading);font-weight:600;letter-spacing:.09em;font-size:16px}
-.brand svg{width:27px;height:27px;stroke:var(--cr-link);fill:none;stroke-width:1.55;stroke-linejoin:round}
-.brand small{border-left:1px solid var(--cr-rule);padding-left:14px;font:12px var(--mono);letter-spacing:.04em;color:var(--cr-secondary)}
+.brand{gap:16px;flex:none;color:var(--cr-heading);font-weight:600;letter-spacing:.09em;font-size:16px}
+.brand img{width:144px;height:auto}
+.dark .brand img{filter:brightness(0) invert(1)}
+.brand small{border-left:1px solid var(--cr-rule);padding-left:16px}
 nav,.controls{gap:18px}nav{min-width:0}.switch{overflow-x:auto}.switch button{white-space:nowrap}
 .switch{border:1px solid var(--cr-rule);border-radius:8px;padding:3px;gap:3px}
 .switch button{min-height:30px;padding:3px 14px;line-height:1.5;font-size:13px;border-radius:5px}
@@ -102,7 +104,7 @@ footer{padding:18px 0}
 <body>
 <main>
 <header>
-  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 5Q9 4 14 8Q19 4 26 5V23Q19 22 14 25Q9 22 2 23Z M14 8V25M5 10L11 11.5M5 14L11 15.5M23 10L17 11.5M23 14L17 15.5"/></svg>主题色谱<small>CODEX READER</small></div>
+  <div class="brand"><img src="landing/brand/horizontal.svg" alt="AI Reader"><small>主题色谱</small></div>
   <nav><div class="switch" id="themes" aria-label="切换主题"></div><button id="mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z"/></svg><span>深色</span></button></nav>
 </header>
 <section class="hero">
@@ -241,6 +243,7 @@ function list(){
 }
 function render(){
   root.style.colorScheme=mode
+  root.classList.toggle('dark',mode==='dark')
   const styles=theme[mode]
   const article=document.querySelector('.specimen article')
   const decorated=styles.motif!=='plain'

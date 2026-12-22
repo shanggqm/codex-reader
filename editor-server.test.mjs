@@ -39,12 +39,14 @@ test('编辑器仅提供白名单资源和同源 JSON 接口',async t=>{
   const data=await (await request('/api/themes')).json()
   assert.deepEqual(data,{themes:[base],requested:base.id,current:base.id,selected:base.id,issues:[]})
   for(const path of ['/','/editor/landscape.webp','/editor/markdown.mjs','/theme-values.mjs','/preview.css',
+    '/landing/brand/horizontal.svg','/landing/brand/mark.svg','/landing/brand/favicon.svg',
     '/editor/engine.mjs','/editor/deck.mjs','/editor/discover.mjs','/editor/inspiration.mjs',
     '/editor/folio.css','/editor/folio-a.webp','/editor/folio-b.webp','/editor/lake.webp',
     '/vendor/purify.es.mjs','/vendor/marked.esm.js','/vendor/highlight.min.js','/vendor/katex.mjs',
     '/vendor/katex.min.css','/vendor/fonts/KaTeX_Main-Regular.woff2']){
     const r=await request(path)
     assert.equal(r.status,200,path)
+    if(path.endsWith('.svg'))assert.equal(r.headers.get('Content-Type'),'image/svg+xml')
     assert.equal(r.headers.get('Cache-Control'),'no-store')
     assert.ok((await r.arrayBuffer()).byteLength>0)
   }

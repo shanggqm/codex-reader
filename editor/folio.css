@@ -20,8 +20,7 @@ body.discovering::before { display:none }
   width:min(1660px,93%);height:var(--bar);margin:auto;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
 }
-.shelf-logo { padding:0;gap:10px;font-size:20px;letter-spacing:-.7px;font-weight:690;justify-self:start }
-.shelf-logo>svg { width:35px;height:35px }
+.shelf-logo { padding:0;justify-self:start }
 .shelf-logo:enabled:hover { background:transparent }
 .shelf-nav,.shelf-tools,.hero-title,.draw-actions,.inks,.folio-foot,.group-bar-nav,.ornament,
 .peek-cycle,.trial-tools,.peek-cycle,.facts,.books-top,.trial-footer,.lock-options,.mix-sources {
@@ -310,8 +309,7 @@ body.discovering::before { display:none }
   .folio .extract article { zoom:.79 }
 }
 @media (max-width:960px) {
-  .shelf-logo { font-size:17px }
-  .shelf-logo>svg { width:31px }
+  .shelf-logo img { height:36px }
   .shelf-nav button { font-size:13px;padding:0 11px;gap:5px }
   .draw-view { width:95vw }
   .folio { --book-inset:16px;border-radius:15px }
@@ -357,7 +355,6 @@ body.discovering::before { display:none }
 }
 @media (min-width:681px) and (max-width:820px) {
   .shelf-top { flex-wrap:nowrap;min-height:65px;padding:0 }
-  .shelf-logo span { display:none }
   .shelf-nav { order:0 }
   .draw-view { min-height:calc(100% - 65px) }
 }
@@ -368,7 +365,6 @@ body.discovering::before { display:none }
   .shelf-tools { gap:1px }
   .shelf-tools .divider { display:none }
   .shelf-tools button { padding:0 5px;font-size:12px;gap:4px }
-  .shelf-logo { font-size:16px;gap:6px }
   .draw-actions { gap:9px }
   .draw-actions button,.draw-actions button:not(.primary) { font-size:13px;padding:0 13px;min-height:41px;gap:5px }
   .draw-actions button.primary { font-size:15px;padding:0 18px;gap:7px;min-height:47px }
@@ -396,14 +392,12 @@ body.discovering::before { display:none }
   .trial-footer { padding:9px 0 }
   .trial-paper article.text-size-chat { padding-top:0 }
   .trial-paper article h1 { padding-top:12px!important }
-  .brand span { display:none }
 }
 @media (max-width:390px) {
-  .bar .brand>svg { display:none }
+  .bar #discover .icon { display:none }
   .bar #discover { padding-inline:1px }
   .draw-actions button,.draw-actions button:not(.primary) { font-size:12px;padding:0 10px }
   .draw-actions button.primary { font-size:14px;padding:0 14px }
-  .shelf-logo { font-size:15px }
   .shelf-tools span { max-width:18vw }
   .shelf-nav button { font-size:12px;padding:0 11px }
   .hero-title h1 { font-size:27px }

@@ -11,7 +11,12 @@ const read=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8')
 test('主题架构、生成文件与所有变量保持一致',()=>{
   assert.deepEqual(JSON.parse(read('theme.schema.json')),schema)
   const themes=ids().map(loadTheme)
-  assert.equal(card(themes)===read('swatches.html'),true,'请运行 node theme.mjs build 更新色谱')
+  const html=card(themes)
+  assert.equal(html===read('swatches.html'),true,'请运行 node theme.mjs build 更新色谱')
+  for(const name of ['horizontal','favicon']){
+    const encoded=Buffer.from(read('landing/brand/'+name+'.svg')).toString('base64')
+    assert.ok(html.includes('data:image/svg+xml;base64,'+encoded),'离线色谱缺少 '+name)
+  }
   const all=read('preview.css')+read('diagrams.css')+read('highlight.js')+JSON.stringify(tokens)
   for(const [key,t] of Object.entries(tokens)){
     assert.ok(all.includes('--cr-'+key)||all.includes('{'+t.group+'.'+key+'}'),'未使用 '+key)

@@ -60,9 +60,8 @@ header { background:#fafffb63;border-bottom:1px solid #ffffff9e;backdrop-filter:
 .bar,.brand,.actions,.toolbar,.tools,.row,.segmented,.dialog-actions,.dots,.range { display:flex;align-items:center }
 .row,.bar { justify-content:space-between }
 .bar { height:calc(var(--top) - 1px) }
-.brand { gap:11px;letter-spacing:-.6px;font-size:20px;font-weight:690 }
-.brand>svg { width:35px;height:35px }
-.brand h1 { margin:0;color:#405853;font-size:16px;font-weight:540;letter-spacing:.5px }
+.brand { gap:11px }
+.brand img,.shelf-logo img { display:block;height:38px;width:auto }
 .divider,.brand i { height:20px;width:1px;background:#284f442d;display:block;flex:none }
 .brand i { margin:0 5px 0 6px;transform:skew(-16deg);height:17px }
 .actions { gap:6px }
@@ -389,9 +388,9 @@ form .dialog-actions { margin-top:2px }
   #mobile button { flex:1;height:34px }
   body.focus #mobile { display:none!important }
   body.focus main { height:calc(100% - var(--top)) }
-  .brand { font-size:18px;gap:7px }
-  .brand i,.brand h1 { display:none }
-  .brand>svg { width:29px }
+  .brand { gap:7px }
+  .brand i { display:none }
+  .brand img { height:32px }
   .actions #save { margin-left:4px }
   .swatches { gap:10px }
   .swatches i { max-width:50px }
@@ -407,7 +406,6 @@ form .dialog-actions { margin-top:2px }
   .actions button span,.actions .divider,.tools .divider,#view .icon,#file span:first-child { display:none }
   .actions :is(#import,#export,#save),.actions button:not(:has(span)) { width:32px;min-height:32px;height:32px;padding:0;margin:0 }
   .actions button .icon { width:17px;height:17px }
-  .brand { font-size:16px }
   .preview { --lip:8px }
   #view button { padding-inline:9px }
   .tools { gap:0 }
@@ -427,7 +425,6 @@ form .dialog-actions { margin-top:2px }
 }
 @media (max-width:380px) {
   :root { --inset:12px }
-  .brand span { display:none }
   .channels { grid-template-columns:29px 1.55fr repeat(3,1fr) }
   .swatches { gap:5px }
   .swatches span { font-size:11px }

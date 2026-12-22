@@ -79,7 +79,6 @@ function cleanCard(card){
 }
 
 export function discover(host){
-  const logo=document.querySelector('.brand svg').outerHTML
   const data=read('localStorage','taste',{})
   let favorites=Array.isArray(data.favorites)?data.favorites.filter(cleanCard):[]
   let votes=Array.isArray(data.votes)?data.votes.filter(v=>v?.traits):[]
@@ -142,7 +141,10 @@ export function discover(host){
   function header(){
     const filename=host.document().filename
     return `<div class="shelf-top">
-      <button data-action="explore" class="shelf-logo">${logo}<span>AI Reader</span></button>
+      <button data-action="explore" class="shelf-logo"><picture>
+        <source media="(min-width: 681px) and (max-width: 820px), (max-width: 359px)" srcset="/landing/brand/mark.svg">
+        <img src="/landing/brand/horizontal.svg" alt="AI Reader">
+      </picture></button>
       <nav class="shelf-nav" aria-label="工作室">
         ${action('explore','deck','探索主题',`aria-pressed="${section==='explore'}"`)}
         ${action('library','heart','主题收藏',`aria-pressed="${section==='library'}"`)}

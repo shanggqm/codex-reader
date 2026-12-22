@@ -1,4 +1,11 @@
-# AI Reader · AI 客户端 Markdown 阅读模式
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/brand/horizontal-reverse.svg">
+    <img src="landing/brand/horizontal.svg" width="320" alt="AI Reader">
+  </picture>
+</h1>
+
+<p align="center"><strong>AI 客户端的 Markdown 阅读模式</strong></p>
 
 在 macOS 上为 Codex 和 Antigravity 独立客户端的 Markdown 文件预览换上同一套排版。两个客户端可以同时使用，支持七套内置主题、自定义主题和同一个本地主题编辑器。Antigravity IDE 暂不支持。
 
