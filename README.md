@@ -6,6 +6,11 @@
 </h1>
 
 <p align="center"><strong>AI 客户端的 Markdown 阅读模式</strong></p>
+<p align="center">
+  <a href="https://shanggqm.github.io/codex-reader/">项目介绍</a> ·
+  <a href="https://shanggqm.github.io/codex-reader/editor/">在线编辑器</a> ·
+  <a href="https://shanggqm.github.io/codex-reader/swatches.html">主题色谱</a>
+</p>
 
 在 macOS 上为 Codex 和 Antigravity 独立客户端的 Markdown 文件预览换上同一套排版。两个客户端可以同时使用，支持七套内置主题、自定义主题和同一个本地主题编辑器。Antigravity IDE 暂不支持。
 
@@ -35,6 +40,8 @@ node theme.mjs use misty-jiangnan
 打开 `swatches.html` 查看主题样张。保存工作并按 ⌘Q 完全退出客户端后，双击 `Codex阅读模式.command` 或运行 `node launch.mjs --antigravity` 启动相应客户端。源码中的江月是自定义主题示例，发行包内置烟雨江南、如沐春风、长安暮鼓、松间晨露、紫夜星图、雪落无声和海棠花笺。
 
 ## 网页主题编辑器
+
+[在线编辑器](https://shanggqm.github.io/codex-reader/editor/) 可直接试读、调色和导出 JSON。收藏和保存的主题留在当前浏览器。要应用到桌面客户端，请先导出主题，再打开本地编辑器，进入「精细编辑」导入 JSON，保存时勾选应用。本机 Codex 灵感生成仅在本地版提供。
 
 在项目目录运行 `npm run editor`，或用已安装的命令 `cmr editor` 打开本地工作室。拖进自己的 Markdown，按空格抽三张主题，用同一篇文章试读。运行 `cmr editor 2` 可以跳过选卡，直接编辑指定主题。
 

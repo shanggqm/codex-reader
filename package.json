@@ -26,6 +26,7 @@
     "theme-values.mjs",
     "editor-server.mjs",
     "editor-codex.mjs",
+    "editor/backend.mjs",
     "editor/engine.mjs",
     "editor/deck.mjs",
     "editor/discover.mjs",
@@ -71,6 +72,7 @@
   "scripts": {
     "prepack": "sh build-native.sh",
     "pretest": "sh build-native.sh",
+    "build:pages": "node pages/build.mjs && node pages/check.mjs",
     "build": "sh build-native.sh && node theme.mjs build",
     "test": "node --test theme.test.mjs distribution.test.mjs editor-server.test.mjs editor.test.mjs engine.test.mjs deck.test.mjs codex.test.mjs",
     "test:preview": "node launch.mjs --test misty-jiangnan && node launch.mjs --test spring-breeze && node launch.mjs --test changan-drums && node launch.mjs --test pine-dew && node launch.mjs --test violet-stars && node launch.mjs --test silent-snow && node launch.mjs --test begonia-letter",
@@ -102,5 +104,8 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

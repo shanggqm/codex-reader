@@ -1,11 +1,12 @@
+import {api,browserOnly} from './backend.mjs'
 import {icon,escapeHTML as esc} from './icons.mjs'
 import {controls} from './controls.mjs'
 import {colorPlans} from './colors.mjs'
 import {samples} from './samples.mjs'
 import {styles} from './engine.mjs'
 import {renderMarkdown} from './markdown.mjs'
-import {resolveValues} from '/theme-values.mjs'
-import {paletteLabels,schema,protectedThemes as builtin} from '/design-tokens.mjs'
+import {resolveValues} from '../theme-values.mjs'
+import {paletteLabels,schema,protectedThemes as builtin} from '../design-tokens.mjs'
 
 const $=s=>document.querySelector(s)
 const $$=s=>document.querySelectorAll(s)
@@ -42,16 +43,6 @@ function download(name,source,type){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-async function api(path,data){
-  let result
-  try{
-    const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
-    result=await res.json()
-  }catch{throw Error('连接本地编辑器失败，请检查启动命令是否仍在运行。')}
-  if(result.error)throw Error(result.error)
-  return result
-}
-
 // Session drafts are scoped to this tab and this editor instance. Only themes go to the compiler.
 function persist(){
   clearTimeout(cacheTimer)
@@ -236,8 +227,9 @@ function themeForm(exporting){
     <label>主题 ID<input name="id" required maxlength="64" spellcheck="false" value="${id}"></label>
     <label>设计说明<textarea name="description" required maxlength="240" rows="2">${esc(theme.description)}</textarea></label>
     <p class="hint">${copy?'已为副本生成独立 ID，原主题会保留。':'使用新 ID 可另存一份。'}ID 以小写字母开头，可用数字和连字符。</p>
+    ${browserOnly?'<p class="hint">'+(exporting?'要在桌面客户端使用，运行 cmr editor，导入此 JSON 并保存应用。':'主题保存在此浏览器。清除网站数据前，请先导出 JSON。')+'</p>':''}
     <div class="dialog-actions">
-      ${exporting?'':'<label class="check"><input type="checkbox" name="apply">保存后应用到 Codex 和 Antigravity</label>'}
+      ${exporting?'':'<label class="check"><input type="checkbox" name="apply">'+(browserOnly?'设为浏览器默认主题':'保存后应用到 Codex 和 Antigravity')+'</label>'}
       ${exporting?'<button name="copy" value="copy">'+icon('copy')+'复制 JSON</button>':''}
       <button class="primary">${exporting?icon('download')+'下载 JSON':icon('save')+'保存'}</button>
     </div></form>`)
@@ -266,7 +258,8 @@ function themeForm(exporting){
         if(apply)catalog.current=next.id
         past.length=future.length=0
         restore({theme:next,base:next,original:next})
-        notify((apply?'已保存并应用 · ':'已保存 · ')+'themes/'+next.id+'.json')
+        if(browserOnly)notify(apply?'已保存并设为浏览器默认主题':'已保存到此浏览器 · '+next.zh)
+        else notify((apply?'已保存并应用 · ':'已保存 · ')+'themes/'+next.id+'.json')
       }
       dialog.close()
     }catch(err){error(err)}
@@ -478,10 +471,10 @@ function events(){
 async function init(){
   events()
   catalog=await api('themes')
-  const preferred=catalog.requested??'misty-jiangnan'
+  const preferred=catalog.requested??(browserOnly?catalog.current:'misty-jiangnan')
   const initial=catalog.themes.find(t=>t.id===preferred)??catalog.themes[0]
   if(!initial)throw Error('没有可用主题，请检查 themes 目录。\n'+catalog.issues.join('\n'))
-  sessionKey='cr-theme-studio-v1:'+preferred
+  sessionKey='cr-theme-studio-v1:'+(browserOnly?'web':preferred)
   let draft
   try{
     const stored=JSON.parse(sessionStorage.getItem(sessionKey))
@@ -531,6 +524,7 @@ async function init(){
       await api('save',{theme,apply:true})
       if(!catalog.themes.some(t=>t.id===theme.id))catalog.themes.push(theme)
       catalog.current=theme.id
+      if(browserOnly)loadTheme(theme,theme)
       return theme
     }
   })

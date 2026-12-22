@@ -40,7 +40,7 @@ test('编辑器仅提供白名单资源和同源 JSON 接口',async t=>{
   assert.deepEqual(data,{themes:[base],requested:base.id,current:base.id,selected:base.id,issues:[]})
   for(const path of ['/','/editor/landscape.webp','/editor/markdown.mjs','/theme-values.mjs','/preview.css',
     '/landing/brand/horizontal.svg','/landing/brand/mark.svg','/landing/brand/favicon.svg',
-    '/editor/engine.mjs','/editor/deck.mjs','/editor/discover.mjs','/editor/inspiration.mjs',
+    '/editor/backend.mjs','/editor/engine.mjs','/editor/deck.mjs','/editor/discover.mjs','/editor/inspiration.mjs',
     '/editor/folio.css','/editor/folio-a.webp','/editor/folio-b.webp','/editor/lake.webp',
     '/vendor/purify.es.mjs','/vendor/marked.esm.js','/vendor/highlight.min.js','/vendor/katex.mjs',
     '/vendor/katex.min.css','/vendor/fonts/KaTeX_Main-Regular.woff2']){

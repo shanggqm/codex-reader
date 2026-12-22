@@ -1,3 +1,4 @@
+import {browserOnly} from './backend.mjs'
 import {icon,escapeHTML as esc} from './icons.mjs'
 import {renderMarkdown} from './markdown.mjs'
 import {resolveValues} from '../theme-values.mjs'
@@ -92,6 +93,7 @@ export function discover(host){
   const docStats=()=>analyze(host.document().text)
   const prefs=()=>preference(favorites,votes)
   const modeOf=card=>display!=='auto'?display:card.mode
+  const activeLabel=browserOnly?'浏览器默认':'正在使用'
   const applied=card=>host.catalog.themes.some(t=>t.id===host.catalog.current&&keyOf({theme:t})===keyOf(card))
   const has=card=>favorites.some(x=>keyOf(x)===keyOf(card))
   function persist(store,key,obj){
@@ -140,11 +142,14 @@ export function discover(host){
   }
   function header(){
     const filename=host.document().filename
+    const brand=browserOnly?'../brand':'/landing/brand'
+    const logo=`<picture>
+      <source media="(min-width: 681px) and (max-width: 820px), (max-width: 359px)" srcset="${brand}/mark.svg">
+      <img src="${brand}/horizontal.svg" alt="AI Reader">
+    </picture>`
     return `<div class="shelf-top">
-      <button data-action="explore" class="shelf-logo"><picture>
-        <source media="(min-width: 681px) and (max-width: 820px), (max-width: 359px)" srcset="/landing/brand/mark.svg">
-        <img src="/landing/brand/horizontal.svg" alt="AI Reader">
-      </picture></button>
+      ${browserOnly?`<a class="shelf-logo" href="../" title="返回 AI Reader 首页">${logo}</a>`:
+        `<button data-action="explore" class="shelf-logo">${logo}</button>`}
       <nav class="shelf-nav" aria-label="工作室">
         ${action('explore','deck','探索主题',`aria-pressed="${section==='explore'}"`)}
         ${action('library','heart','主题收藏',`aria-pressed="${section==='library'}"`)}
@@ -197,7 +202,7 @@ export function discover(host){
   function books(){
     if(!recipes.length)recipes=styles.map(s=>makeCard(s.id))
     visible=library==='favorites'?favorites:library==='recipes'?recipes:host.catalog.themes.map(localCard)
-    const tabs=[['favorites','我的收藏',favorites.length],['recipes','排版原型',styles.length],['local','本地主题',host.catalog.themes.length]]
+    const tabs=[['favorites','我的收藏',favorites.length],['recipes','排版原型',styles.length],['local',browserOnly?'主题库':'本地主题',host.catalog.themes.length]]
     return `<div class="books">
       <div class="books-top">
         <div class="segmented">${tabs.map(([id,name,n])=>action(id,null,name+' '+n,`aria-pressed="${library===id}"`)).join('')}</div>
@@ -205,7 +210,7 @@ export function discover(host){
       </div>
       ${visible.length?`<div class="catalog-grid">${visible.map((c,i)=>`<section class="folio">
         ${jacket(c)}<div class="entry">${esc(c.theme.description)}</div>
-        <div class="folio-foot">${swatches(c,modeOf(c))}<span>${applied(c)?'正在使用':'试读'} ${nextIcon}</span></div>
+        <div class="folio-foot">${swatches(c,modeOf(c))}<span>${applied(c)?activeLabel:'试读'} ${nextIcon}</span></div>
         <button class="open-card" data-action="peek" data-id="${i}" aria-label="试读${esc(c.theme.zh)}"></button>
         ${favoriteButton(c,i)}</section>`).join('')}</div>`:`
         <div class="empty">${icon('heart')}<h2>把喜欢的主题留在这里</h2>
@@ -333,7 +338,7 @@ export function discover(host){
             ${action('variants','layers','相似主题')}
             ${action('blend','blend','融合主题')}
             ${action('edit','sliders','精细编辑')}
-            ${action('apply','check',applied(card)?'正在使用':'使用主题','class="primary"')}
+            ${action('apply','check',applied(card)?activeLabel:browserOnly?'设为默认':'使用主题','class="primary"')}
           </div>
         </div>
       </div>
@@ -406,7 +411,7 @@ export function discover(host){
       <button class="primary" id="recommend">按偏好抽卡</button></div>`)
     el('forget').onclick=()=>{
       votes=[];taste();showTaste()
-      sheet.querySelector('.hint').textContent='已清除盲选和应用记录，收藏仍会影响推荐。'
+      sheet.querySelector('.hint').textContent='已清除选择记录，收藏仍会影响推荐。'
     }
     el('recommend').onclick=drawNext
   }
@@ -538,8 +543,8 @@ export function discover(host){
         try{
           const theme=await host.use(card.theme)
           learn(card,3)
-          if(peek!==null&&visible[peek]===card)node('[data-action=apply]').innerHTML=icon('check')+'正在使用'
-          host.notify('已应用共享主题「'+theme.zh+'」 · '+theme.id)
+          if(peek!==null&&visible[peek]===card)node('[data-action=apply]').innerHTML=icon('check')+activeLabel
+          host.notify(browserOnly?'已设为浏览器默认主题 · '+theme.zh:'已应用共享主题「'+theme.zh+'」 · '+theme.id)
         }finally{busy=false}
         return
       }

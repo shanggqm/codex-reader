@@ -72,6 +72,7 @@ code,kbd,.copy{font-family:var(--mono)}
 #themes,#install{padding-block:clamp(68px,7vw,108px)}
 .heading{align-items:end;margin-bottom:34px}
 .heading p,.install-head p{margin-top:14px}
+.heading p a,details a{color:#25695f;text-decoration:underline;text-underline-offset:4px}
 .modes{border:1px solid var(--line);padding:3px;border-radius:8px}
 .modes button{transition:none;font-size:14px;gap:6px;padding:5px 14px;border-radius:5px}
 .modes button[aria-pressed=true]{background:var(--ink);color:white}

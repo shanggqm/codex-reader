@@ -236,7 +236,7 @@ input[type=range]::-moz-range-thumb {
 }
 #paper article { max-width:55rem;padding-top:13px }
 #paper article>p:has(>img:only-child) { line-height:0 }
-#paper article img[src="/editor/landscape.webp"] { display:block;object-fit:cover;width:100%;aspect-ratio:3.95;object-position:50% 57%;border-radius:8px }
+#paper article img[src$="/editor/landscape.webp"] { display:block;object-fit:cover;width:100%;aspect-ratio:3.95;object-position:50% 57%;border-radius:8px }
 #paper article>h1+p:has(>img:only-child) { margin-top:.8em }
 #paper article>p:has(>img:only-child)+p { margin-block-start:calc(var(--cr-paragraph-gap) + .85em)!important }
 #markdown {
@@ -419,7 +419,7 @@ form .dialog-actions { margin-top:2px }
   .swatches { gap:8px }
   .glass { border-radius:18px }
   .tabs button { padding-inline:5px }
-  #paper article img[src="/editor/landscape.webp"] { aspect-ratio:2.3 }
+  #paper article img[src$="/editor/landscape.webp"] { aspect-ratio:2.3 }
   #paper article { padding-top:0;padding-inline:clamp(16px,calc(var(--cr-page-padding) * .5),8vw) }
   #markdown { padding:15px }
 }

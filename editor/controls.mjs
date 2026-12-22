@@ -1,4 +1,4 @@
-import {groups,paletteLabels,schema,tokens,motifs} from '/design-tokens.mjs'
+import {groups,paletteLabels,schema,tokens,motifs} from '../design-tokens.mjs'
 import {mountPicker,contrast} from './colors.mjs'
 import {icon,escapeHTML as esc} from './icons.mjs'
 

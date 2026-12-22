@@ -12,6 +12,12 @@
 
 CodeMirror Markdown 预览中的围栏代码块使用本地 Highlight.js 常用语言包。标注 bash、js、python 等语言可启用语法高亮。未标注、纯文本和未支持的语言保留深色底与浅色字。使用浏览器 Custom Highlight API 着色，无需修改编辑器文本。迁移目录时可运行 npm ci --ignore-scripts 安装锁定的依赖。
 
+## GitHub Pages
+
+`npm run build:pages` 构建独立的 `dist/pages/`，可运行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/pages` 本地预览。入口为首页、`editor/` 和 `swatches.html`。推送到 main 后，Pages 工作流会构建并发布该目录。
+
+在线版和本地版共用编辑器界面。构建时用 `pages/browser.mjs` 替换本地服务接口 `editor/backend.mjs`，预编译主题校验器，仅打包 `bundledThemes` 中的七个主题。主题保存在浏览器内，应用到桌面客户端需要导出 JSON 并在本地编辑器中导入。新增网页资源时同步检查 `pages/build.mjs` 的公开文件清单和本地服务白名单。
+
 ## 客户端适配
 
 `app.mjs` 用 Bundle ID 区分 `com.openai.codex` 和 `com.google.antigravity`。为兼容 codexU，Codex 的进程命令仍以 `launch.mjs` 结尾。Antigravity 的命令末尾带 `--antigravity`。每个进程持有自己的管道和日志，只共享主题目录和原子替换的 `reader.css`。

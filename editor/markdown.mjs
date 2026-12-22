@@ -45,6 +45,7 @@ const markdown=new Marked({
           !/^data:image\/(?:png|jpeg|webp|gif|avif);base64,[a-z0-9+/]+=*$/i.test(href)){
         return '<span class="md-image-alt" title="仅预览内置图片和嵌入式位图">'+escape(text||'图片')+'</span>'
       }
+      if(href.startsWith('/editor/'))href=new URL(href.slice('/editor/'.length),import.meta.url).href
       return '<img src="'+escape(href)+'" alt="'+escape(text)+'"'+(title?' title="'+escape(title)+'"':'')+'>'
     }
   }

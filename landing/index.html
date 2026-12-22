@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
   <meta property="og:title" content="AI Reader · Markdown 阅读主题">
   <meta property="og:description" content="为 macOS 上的 Codex 和 Antigravity 独立客户端提供 Markdown 阅读主题。">
-  <meta property="og:image" content="https://raw.githubusercontent.com/shanggqm/codex-reader/main/landing/brand/social.png">
+  <meta property="og:image" content="https://shanggqm.github.io/codex-reader/brand/social.png">
   <meta property="og:image:alt" content="AI Reader 标志与展开的山水书卷">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="page.css">
@@ -20,14 +20,14 @@
   <symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
   <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
-  <symbol id="term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
 </svg>
 <header class="wrap">
   <a href="#top" class="brand"><img src="brand/horizontal.svg" width="176" height="44" alt="AI Reader"></a>
   <nav aria-label="导航">
     <a href="#compare">排版对比</a><a href="#how">实现原理</a><a href="#themes">内置主题</a>
-    <a href="#install">安装指南 <svg class="icon"><use href="#upRight"/></svg></a>
+    <a href="#install">安装指南</a>
+    <a href="https://github.com/shanggqm/codex-reader">GitHub <svg class="icon"><use href="#upRight"/></svg></a>
   </nav>
 </header>
 <main>
@@ -37,8 +37,8 @@
       <h1>两个客户端，<br>同一套<span>阅读主题</span>。</h1>
       <p>在 Codex 和 Antigravity 里直接读 Markdown。<br>用同一个编辑器调字体、配色和行距。</p>
       <div class="actions">
-        <a href="#install" class="primary"><svg class="icon"><use href="#term"/></svg>安装 AI Reader</a>
-        <a href="#compare">看排版对比 <svg class="icon"><use href="#down"/></svg></a>
+        <a href="https://shanggqm.github.io/codex-reader/editor/" class="primary">在线体验编辑器 <svg class="icon"><use href="#arrow"/></svg></a>
+        <a href="#install">安装 AI Reader <svg class="icon"><use href="#down"/></svg></a>
       </div>
     </div>
     <img class="hero-art" alt="翻开的书页间，群山在雾里起伏，一叶扁舟划过湖心" src="book.webp" fetchpriority="high">
@@ -90,7 +90,7 @@
   </section>
   <section id="themes" class="wrap">
     <div class="heading">
-      <div><h2>两套内置主题</h2><p>在终端运行对应命令，直接切换当前窗口的主题。</p></div>
+      <div><h2>主题试读</h2><p>先看两套样张，或<a href="https://shanggqm.github.io/codex-reader/swatches.html">浏览全部七套主题</a>。</p></div>
       <div class="modes" role="group" aria-label="主题样张配色"><button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>浅色</button><button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>深色</button></div>
     </div>
     <div class="themes">
@@ -128,7 +128,8 @@
         <button class="primary" data-copy><svg class="icon"><use href="#copy"/></svg>复制提示词</button>
       </div>
       <p class="notice">AI Reader 是第三方工具。调试管道有权访问窗口内容，请只运行可信来源的包。</p>
-      <details open><summary>下次怎么打开？</summary><p>用 <code>cmr</code> 打开 Codex，或用 <code>cmr antigravity</code> 打开 Antigravity。两端沿用同一份主题，可运行 <code>cmr editor</code> 编辑。输入 <code>cmr list</code> 查看所有可用主题。</p></details>
+      <details open><summary>在线编辑的主题怎么用？</summary><p>在<a href="https://shanggqm.github.io/codex-reader/editor/">在线编辑器</a>里试读、调色，导出主题 JSON。安装后运行 <code>cmr editor</code>，在精细编辑中导入 JSON，保存时勾选应用到客户端。在线版的收藏和自定义主题保存在当前浏览器。</p></details>
+      <details><summary>下次怎么打开？</summary><p>用 <code>cmr</code> 打开 Codex，或用 <code>cmr antigravity</code> 打开 Antigravity。两端沿用同一份主题，可运行 <code>cmr editor</code> 编辑。输入 <code>cmr list</code> 查看所有可用主题。</p></details>
       <details><summary>怎么恢复原来的排版？</summary><p>按 ⌘Q 完全退出阅读模式，从原应用图标启动即可。如果要卸载，退出后依次执行 <code>cmr uninstall</code> 和 <code>npm uninstall -g @easyuseai/codex-md-reader</code>。</p></details>
       <details><summary>装好了，预览却没变化？</summary><p>先用 <code>cmr status</code> 检查运行状态。如果已从原图标启动，请完全退出目标客户端后再用阅读入口启动。客户端更新可能影响兼容性，可用 <code>cmr test codex</code> 或 <code>cmr test antigravity</code> 检查示例预览。</p></details>
     </div>

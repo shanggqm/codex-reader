@@ -1,3 +1,4 @@
+import {api,browserOnly} from './backend.mjs'
 import {icon,escapeHTML as esc} from './icons.mjs'
 import {extractColors,inspired} from './deck.mjs'
 
@@ -23,7 +24,7 @@ export function inspiration({photo,modal,stats,preferences,seed,publish}){
         <canvas hidden></canvas>
       </button>
       <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden>
-      <div class="swatch-strip"></div>`:`
+      <div class="swatch-strip"></div>`:browserOnly?'':`
         <div class="segmented directors">
           <button type="button" aria-pressed="true">本地生成</button>
           <button type="button" aria-pressed="false">${icon('sparkle')}Codex</button>
@@ -56,7 +57,7 @@ export function inspiration({photo,modal,stats,preferences,seed,publish}){
     if(!codex)return
     status.textContent='检查本机登录状态…'
     try{
-      const data=await (await fetch('/api/codex',{signal:control.signal})).json()
+      const data=await api('codex',undefined,control.signal)
       if(!codex)return
       ready=data.available
       status.textContent=ready?'Codex 已就绪':''
@@ -108,10 +109,8 @@ export function inspiration({photo,modal,stats,preferences,seed,publish}){
       if(codex){
         status.textContent='Codex 正在构思，关闭可取消'
         submit.innerHTML='<i class="spinner"></i>生成中'
-        const res=await fetch('/api/direct',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({prompt,stats,preferences}),signal:control.signal})
-        const data=await res.json()
-        if(!res.ok||!data.ideas)throw Error(data.error||'请重试，或改用本地生成')
+        const data=await api('direct',{prompt,stats,preferences},control.signal)
+        if(!data.ideas)throw Error('请重试，或改用本地生成')
         ideas=data.ideas
       }
       if(!control.signal.aborted&&form.isConnected&&sheet.open)
